@@ -1,79 +1,79 @@
-# Up
+<div align="center">
+  <img src="public/banner.png" alt="Synapso Banner" width="100%">
 
-A collaborative task and workspace app (ClickUp-style) with real-time sync, lists, chat, and AI agents. Built with Next.js, Convex, and WorkOS auth.
+  # 🧠 Synapso
 
-## Prerequisites
+  **O seu workspace inteligente. Foco sem limites.**
 
-- [Node.js](https://nodejs.org/) (v18+)
-- [Convex](https://convex.dev) account
-- [WorkOS](https://workos.com) account (for auth)
+  [![Build Status](https://github.com/socketzdev/synapso-app/actions/workflows/verify.yml/badge.svg)](https://github.com/socketzdev/synapso-app/actions/workflows/verify.yml)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+  [![Next.js](https://img.shields.io/badge/Next.js-15+-black?logo=next.js)](https://nextjs.org/)
+  [![Convex](https://img.shields.io/badge/Backend-Convex-orange?logo=convex)](https://convex.dev/)
 
-## Setup
+  ---
 
-1. **Install dependencies**
+  **Synapso** é um workspace colaborativo ultra-moderno inspirado no ClickUp, projetado para unificar tarefas, chat e inteligência artificial em um único ecossistema fluido e em tempo real.
 
+  [Explorar Demo](#) · [Reportar Bug](https://github.com/socketzdev/synapso-app/issues) · [Solicitar Feature](https://github.com/socketzdev/synapso-app/issues)
+
+</div>
+
+## ✨ Funcionalidades
+
+- 🚀 **Performance Extrema**: Sincronização em tempo real alimentada pelo Convex.
+- 🤖 **Agentes de IA**: Crie agentes personalizados para automatizar seu fluxo de trabalho.
+- 🏗️ **Organização Hierárquica**: Spaces -> Lists -> Tasks.
+- 💬 **Chat Integrado**: Comunique-se com sua equipe e com o "Brain" do seu projeto.
+- 🔐 **Auth Enterprise**: Segurança robusta com WorkOS.
+- 🎨 **Design Premium**: Interface elegante com Tailwind CSS 4 e Radix UI.
+
+## 🛠️ Tech Stack
+
+- **Framework:** [Next.js 15+ (App Router)](https://nextjs.org/)
+- **Backend/DB:** [Convex](https://convex.dev/)
+- **Autenticação:** [WorkOS](https://workos.com/)
+- **Estilização:** [Tailwind CSS 4](https://tailwindcss.com/) & [Framer Motion](https://www.framer.com/motion/)
+- **Componentes:** [Radix UI](https://www.radix-ui.com/) & [Shadcn UI](https://ui.shadcn.com/)
+- **IA:** [Vercel AI SDK](https://sdk.vercel.ai/)
+
+## 🚀 Começando
+
+### Pré-requisitos
+
+- Node.js 18+
+- Conta no [Convex](https://convex.dev)
+- Conta no [WorkOS](https://workos.com)
+
+### Instalação
+
+1. **Clone o repositório**
    ```bash
-   npm i
+   git clone https://github.com/socketzdev/synapso-app.git
+   cd synapso-app
    ```
 
-2. **Add environment variables**
+2. **Instale as dependências**
+   ```bash
+   npm install
+   ```
 
-   Create a `.env.local` in the project root and set:
+3. **Configure as variáveis de ambiente**
+   Copie o arquivo `.env.example` para `.env.local` e preencha com suas chaves.
 
-   | Variable | Scope | Description |
-   |----------|--------|-------------|
-   | `NEXT_PUBLIC_APP_URL` | Client | App URL (e.g. `http://localhost:3000`) |
-   | `NEXT_PUBLIC_WORKOS_REDIRECT_URI` | Client | WorkOS redirect URI (e.g. `http://localhost:3000/callback`) |
-   | `WORKOS_API_KEY` | Server | WorkOS API key |
-   | `WORKOS_CLIENT_ID` | Server | WorkOS Client ID |
-   | `WORKOS_COOKIE_PASSWORD` | Server | Min 32-character secret for cookie encryption |
-
-   You can copy `.env.example` and fill in the values.
-
-3. **Start Convex**
-
-   In a separate terminal, run:
-
+4. **Inicie o Backend (Convex)**
    ```bash
    npx convex dev
    ```
 
-   Set these environment variables for your Convex deployment (in the [Convex dashboard](https://dashboard.convex.dev) or via the CLI):
-
-   | Variable | Description |
-   |----------|-------------|
-   | `GROQ_API_KEY` | Groq API key (for AI) |
-   | `WORKOS_API_KEY` | WorkOS API key |
-   | `WORKOS_CLIENT_ID` | WorkOS Client ID |
-
-   To add them via the CLI, run (replace `NAME` and `value` for each variable):
-
-   ```bash
-   npx convex env set NAME value
-   ```
-
-   Example: `npx convex env set GROQ_API_KEY your-key-here`
-
-   - First time: sign in to Convex (browser) and create or link a project.
-   - The CLI will sync your `convex/` functions and keep running; leave this terminal open.
-   - Convex may write vars (e.g. `CONVEX_DEPLOYMENT`) to `.env.local` for you.
-
-4. **Start the app**
-
-   In another terminal:
-
+5. **Inicie o Frontend**
    ```bash
    npm run dev
    ```
 
-   Open [http://localhost:3000](http://localhost:3000).
+## 📖 Licença
 
-## Scripts
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
 
-- `npm run dev` — start Next.js dev server
-- `npm run build` — build for production
-- `npm run start` — run production build
+---
 
-## Tech stack
-
-Next.js, Convex, WorkOS, tRPC, React Query, Tailwind CSS, Radix UI.
+<p align="center">Feito com ❤️ por <a href="https://github.com/socketzdev">Silvio Soares</a></p>
