@@ -13,11 +13,13 @@ import {
 } from "@convex-dev/agent";
 import { tools } from "./tools";
 import type { ToolSet } from "ai";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGroq } from "@ai-sdk/groq";
 
-const google = createGoogleGenerativeAI({
-  apiKey: "AIzaSyAKd3avKlcMBQlLA4en8PYc_y45JfyfDYs",
+const groqProvider = createGroq({
+  apiKey: process.env.GROQ_API_KEY,
 });
+
+
 
 export type ChatCtx = ToolCtx & {
   organizationId: string;
@@ -36,8 +38,9 @@ export function createAgent(doc: {
     }
   }
 
-  const geminiModel = google("gemini-1.5-flash");
-  const compatibleModel = new Proxy(geminiModel, {
+  const groqModel = groqProvider("openai/gpt-oss-120b");
+  const compatibleModel = new Proxy(groqModel, {
+
     get(target, prop, receiver) {
       if (prop === "specificationVersion") return "v2";
       const original = Reflect.get(target, prop, receiver);

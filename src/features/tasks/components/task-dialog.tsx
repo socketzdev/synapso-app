@@ -45,6 +45,7 @@ import { defaultStatuses, priorityOptions } from "../lib/constants";
 import type { Task, TaskPriority, TaskFormValues } from "../lib/types";
 import { taskFormSchema } from "../lib/types";
 import { getDefaultValues } from "../lib/utils";
+import { useMembers } from "@/features/members/components/member-provider";
 
 type TaskDialogProps = {
   open: boolean;
@@ -135,19 +136,7 @@ export function TaskDialog({
   const [dueDateOpen, setDueDateOpen] = useState(false);
   const isEdit = mode === "edit";
 
-  const {
-    data: membersData,
-    isLoading: isLoadingMembers,
-    fetchNextPage: fetchMoreMembers,
-    hasNextPage: hasMoreMembers,
-    isFetchingNextPage,
-  } = useInfiniteQuery(
-    trpc.organization.listMembers.infiniteQueryOptions(
-      { limit: PER_PAGE },
-      { getNextPageParam: (last) => last?.nextCursor ?? undefined },
-    ),
-  );
-  const members = membersData?.pages.flatMap((p) => p.items) ?? [];
+  const { members, isLoading: isLoadingMembers } = useMembers();
   const {
     results: agents,
     isLoading: isLoadingAgents,
@@ -190,11 +179,7 @@ export function TaskDialog({
   const membersStatus =
     isLoadingMembers && !members.length
       ? "LoadingFirstPage"
-      : hasMoreMembers
-        ? isFetchingNextPage
-          ? "LoadingMore"
-          : "CanLoadMore"
-        : "Exhausted";
+      : "Exhausted";
 
   const handleSubmit = async (data: TaskFormValues) => {
     if (isEdit && !taskId) return;
@@ -449,12 +434,6 @@ export function TaskDialog({
                                   }
                                 />
                               ))}
-                              <InfiniteScroll
-                                status={membersStatus}
-                                isLoading={isLoadingMembers}
-                                loadMore={() => fetchMoreMembers()}
-                                numItems={PER_PAGE}
-                              />
                             </div>
                           )
                         ) : isLoadingAgents && !agents.length ? (

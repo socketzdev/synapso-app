@@ -188,7 +188,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       ></div>
 
       {/* Modal */}
-      <div className="relative w-full max-w-[900px] bg-white rounded-[16px] shadow-[0_30px_60px_rgba(0,0,0,0.25)] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+      <div className="relative w-full max-w-[900px] bg-[#141414] border border-[#222] rounded-[16px] shadow-[0_30px_60px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
         
         {/* Search Header */}
         <div className="p-6 pb-4 flex flex-col gap-4">
@@ -198,32 +198,32 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                  autoFocus
                  type="text" 
                  placeholder="Pesquise, execute um comando ou faça uma pergunta..."
-                 className="w-full text-[18px] text-[#1F2937] placeholder-[#9CA3AF] outline-none border-none bg-transparent"
+                 className="w-full text-[18px] text-white placeholder-gray-600 outline-none border-none bg-transparent"
                  value={searchValue}
                  onChange={(e) => setSearchValue(e.target.value)}
                />
                {loading && (
-                 <div className="w-5 h-5 border-[2.5px] border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
+                 <div className="w-5 h-5 border-[2.5px] border-purple-500 border-t-transparent rounded-full animate-spin"></div>
                )}
             </div>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] rounded-xl transition-all group shadow-sm">
-               <span className="text-[13px] font-bold text-[#4B5563]">Pergunte à IA</span>
+            <button className="flex items-center gap-2 px-4 py-2 bg-[#1A1A1A] border border-[#2A2A2A] hover:bg-[#222] rounded-xl transition-all group shadow-sm">
+               <span className="text-[13px] font-bold text-gray-300">Pergunte à IA</span>
                <span className="material-symbols-outlined text-[20px] font-black text-transparent bg-clip-text bg-gradient-to-tr from-[#3B82F6] via-[#A855F7] to-[#EC4899]">filter_tilt_shift</span>
             </button>
           </div>
 
           {/* Platform Tabs */}
-          <div className="flex items-center gap-1 border-b border-[#F3F4F6]">
+          <div className="flex items-center gap-1 border-b border-[#222]">
             {platforms.map((p, i) => (
               <button 
                 key={i}
                 className={`flex items-center gap-2 px-3 py-2 text-[14px] font-medium transition-all relative group ${
-                  p.active ? 'text-[#111827]' : 'text-[#6B7280] hover:text-[#111827]'
+                  p.active ? 'text-white' : 'text-gray-500 hover:text-gray-300'
                 }`}
               >
                 {p.icon}
                 {p.name}
-                {p.active && <div className="absolute bottom-[-1px] left-0 right-0 h-[2.5px] bg-[#111827] rounded-t-full"></div>}
+                {p.active && <div className="absolute bottom-[-1px] left-0 right-0 h-[2.5px] bg-purple-500 rounded-t-full"></div>}
               </button>
             ))}
           </div>
@@ -231,26 +231,26 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
           {/* Category Pills */}
           <div className="flex items-center gap-2">
             {categories.map((c, i) => (
-              <button key={i} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E7EB] hover:bg-[#F3F4F6] transition-all group">
-                <span className="material-symbols-outlined text-[18px] text-[#9CA3AF] group-hover:text-[#4B5563]">{c.icon}</span>
-                <span className="text-[13px] text-[#4B5563]">{c.name}</span>
+              <button key={i} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#222] bg-[#0F0F0F] hover:bg-[#1A1A1A] transition-all group">
+                <span className="material-symbols-outlined text-[18px] text-gray-500 group-hover:text-gray-300">{c.icon}</span>
+                <span className="text-[13px] text-gray-400">{c.name}</span>
               </button>
             ))}
-            <button className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E5E7EB] hover:bg-[#F3F4F6] transition-all">
-               <span className="material-symbols-outlined text-[20px] text-[#9CA3AF]">more_horiz</span>
+            <button className="w-8 h-8 flex items-center justify-center rounded-full border border-[#222] hover:bg-[#1A1A1A] transition-all">
+               <span className="material-symbols-outlined text-[20px] text-gray-500">more_horiz</span>
             </button>
             <div className="flex-1"></div>
-            <button className="material-symbols-outlined text-[22px] text-[#9CA3AF] hover:text-[#4B5563] transition-colors">filter_list</button>
+            <button className="material-symbols-outlined text-[22px] text-gray-500 hover:text-gray-300 transition-colors">filter_list</button>
           </div>
         </div>
 
         {/* Results Area */}
-        <div className="flex-1 overflow-y-auto max-h-[55vh] px-3 pb-6 custom-scrollbar bg-white">
+        <div className="flex-1 overflow-y-auto max-h-[55vh] px-3 pb-6 custom-scrollbar bg-[#141414]">
           <div className="px-4 py-2 flex items-center justify-between">
-            <span className="text-[11px] font-extrabold text-[#9CA3AF] uppercase tracking-wider">Resultados</span>
+            <span className="text-[11px] font-extrabold text-gray-600 uppercase tracking-wider">Resultados</span>
             {results.length > 0 && (
-              <div className="flex items-center gap-1.5 text-[13px] text-[#6B7280] cursor-pointer hover:text-[#111827] transition-colors">
-                <span>Classificar por: <span className="font-semibold text-[#111827]">Relevância</span></span>
+              <div className="flex items-center gap-1.5 text-[13px] text-gray-500 cursor-pointer hover:text-gray-300 transition-colors">
+                <span>Classificar por: <span className="font-semibold text-white">Relevância</span></span>
                 <span className="material-symbols-outlined text-[18px]">expand_more</span>
               </div>
             )}
@@ -260,27 +260,27 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             {results.map((res) => (
               <div 
                 key={res.id} 
-                className="group flex items-center justify-between px-4 py-1.5 rounded-xl hover:bg-[#F3F4F6] transition-all cursor-pointer"
+                className="group flex items-center justify-between px-4 py-1.5 rounded-xl hover:bg-[#1A1A1A] transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 flex items-center justify-center">
                     {res.icon}
                   </div>
                   <div className="flex items-baseline gap-2 min-w-0">
-                    <span className="text-[14px] font-bold text-[#111827] truncate uppercase tracking-tight">{res.name}</span>
+                    <span className="text-[14px] font-bold text-gray-200 truncate uppercase tracking-tight">{res.name}</span>
                     <div className="flex items-center gap-1 text-[13px] truncate">
-                      <span className="text-[#9CA3AF] font-normal lowercase">em</span>
-                      <span className="font-medium text-[#6B7280]">{res.path}</span>
+                      <span className="text-gray-600 font-normal lowercase">em</span>
+                      <span className="font-medium text-gray-400">{res.path}</span>
                     </div>
-                    <span className="text-[12px] text-[#D1D5DB] shrink-0">• {res.time}</span>
+                    <span className="text-[12px] text-gray-700 shrink-0">• {res.time}</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all">
-                  <button className="w-7 h-7 flex items-center justify-center text-[#9CA3AF] hover:text-[#4B5563] hover:bg-white rounded-lg shadow-sm border border-transparent hover:border-[#E5E7EB] transition-all"><span className="material-symbols-outlined text-[16px]">subdirectory_arrow_right</span></button>
-                  <button className="w-7 h-7 flex items-center justify-center text-[#9CA3AF] hover:text-[#4B5563] hover:bg-white rounded-lg shadow-sm border border-transparent hover:border-[#E5E7EB] transition-all"><span className="material-symbols-outlined text-[16px]">link</span></button>
-                  <button className="w-7 h-7 flex items-center justify-center text-[#9CA3AF] hover:text-[#4B5563] hover:bg-white rounded-lg shadow-sm border border-transparent hover:border-[#E5E7EB] transition-all"><span className="material-symbols-outlined text-[16px]">open_in_new</span></button>
-                  <button className="w-7 h-7 flex items-center justify-center bg-[#111827] text-white rounded-lg shadow-md ml-1"><span className="material-symbols-outlined text-[18px]">keyboard_return</span></button>
+                  <button className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-gray-200 hover:bg-[#222] rounded-lg shadow-sm border border-transparent hover:border-[#333] transition-all"><span className="material-symbols-outlined text-[16px]">subdirectory_arrow_right</span></button>
+                  <button className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-gray-200 hover:bg-[#222] rounded-lg shadow-sm border border-transparent hover:border-[#333] transition-all"><span className="material-symbols-outlined text-[16px]">link</span></button>
+                  <button className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-gray-200 hover:bg-[#222] rounded-lg shadow-sm border border-transparent hover:border-[#333] transition-all"><span className="material-symbols-outlined text-[16px]">open_in_new</span></button>
+                  <button className="w-7 h-7 flex items-center justify-center bg-purple-600 text-white rounded-lg shadow-md ml-1"><span className="material-symbols-outlined text-[18px]">keyboard_return</span></button>
                 </div>
               </div>
             ))}
@@ -288,17 +288,17 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[#F3F4F6] bg-[#FAFAFA] flex items-center justify-between text-[#9CA3AF]">
+        <div className="px-5 py-3 border-t border-[#222] bg-[#0F0F0F] flex items-center justify-between text-gray-500">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
-               <span className="w-5 h-5 flex items-center justify-center bg-white border border-[#E5E7EB] rounded md text-[10px] font-bold shadow-sm text-[#4B5563]">{'<'}</span>
-               <span className="w-5 h-5 flex items-center justify-center bg-white border border-[#E5E7EB] rounded md text-[10px] font-bold shadow-sm text-[#4B5563]">{'>'}</span>
+               <span className="w-5 h-5 flex items-center justify-center bg-[#1A1A1A] border border-[#2A2A2A] rounded md text-[10px] font-bold shadow-sm text-white">{'<'}</span>
+               <span className="w-5 h-5 flex items-center justify-center bg-[#1A1A1A] border border-[#2A2A2A] rounded md text-[10px] font-bold shadow-sm text-white">{'>'}</span>
             </div>
             <span className="text-[11px] font-medium">
-              Digite <span className="h-5 px-1.5 inline-flex items-center justify-center bg-white border border-[#E5E7EB] rounded text-[#111827] font-bold shadow-sm">/</span> para visualizar os comandos disponíveis, pressione <span className="h-5 px-1.5 inline-flex items-center justify-center bg-white border border-[#E5E7EB] rounded text-[#111827] font-bold shadow-sm">tab</span> em um item selecionado para ver as ações adicionais
+              Digite <span className="h-5 px-1.5 inline-flex items-center justify-center bg-[#1A1A1A] border border-[#2A2A2A] rounded text-white font-bold shadow-sm">/</span> para visualizar os comandos disponíveis, pressione <span className="h-5 px-1.5 inline-flex items-center justify-center bg-[#1A1A1A] border border-[#2A2A2A] rounded text-white font-bold shadow-sm">tab</span> em um item selecionado para ver as ações adicionais
             </span>
           </div>
-          <button className="flex items-center gap-1.5 text-[#9CA3AF] hover:text-[#4B5563] transition-colors group">
+          <button className="flex items-center gap-1.5 text-gray-500 hover:text-gray-300 transition-colors group">
             <span className="material-symbols-outlined text-[18px]">settings</span>
             <span className="text-[12px] font-bold">Configurações</span>
           </button>
@@ -312,11 +312,11 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             background: transparent;
           }
           .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #E5E7EB;
+            background: #222;
             border-radius: 20px;
           }
           .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-            background: #D1D5DB;
+            background: #333;
           }
         `}</style>
       </div>

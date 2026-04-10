@@ -61,6 +61,38 @@ export const listAll = query({
   },
 });
 
+export const get = query({
+  args: { id: v.id("teams") },
+  handler: async (ctx, args) => {
+    const orgId = await getOrganizationId(ctx);
+    const userId = await getUserId(ctx);
+    const team = await ctx.db.get(args.id);
+
+    if (!team) return null;
+    if (team.organizationId !== orgId) return null;
+
+    const membership = await ctx.db
+      .query("teamMembers")
+      .withIndex("by_team_and_user", (q) =>
+        q.eq("teamId", team._id).eq("userId", userId),
+      )
+      .unique();
+    if (!membership) return null;
+
+    const members = await ctx.db
+      .query("teamMembers")
+      .withIndex("by_team", (q) => q.eq("teamId", team._id))
+      .collect();
+
+    return {
+      ...team,
+      members: members.map((m) => m.userId),
+      memberCount: members.length,
+      isOwner: team.ownerId === userId,
+    };
+  },
+});
+
 export const getMyTeams = query({
   args: {},
   handler: async (ctx) => {

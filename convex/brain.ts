@@ -21,11 +21,13 @@ import {
 import { getOrganizationId, getUserId } from "./auth";
 import { tools } from "./tools";
 import z from "zod/v3";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGroq } from "@ai-sdk/groq";
 
-const google = createGoogleGenerativeAI({
-  apiKey: "AIzaSyAKd3avKlcMBQlLA4en8PYc_y45JfyfDYs",
+const groqProvider = createGroq({
+  apiKey: process.env.GROQ_API_KEY,
 });
+
+
 
 
 export type BrainCtx = ToolCtx & {
@@ -134,10 +136,11 @@ Keep responses **short and concise**. Use proper markdown so the UI can render d
 - **Maximum response length**: 2-3 sentences for simple operations, 4-5 sentences for complex queries.
 `;
 
-const geminiBrainModel = google("gemini-1.5-flash");
-const compatibleBrainModel = new Proxy(geminiBrainModel, {
+const groqBrainModel = groqProvider("openai/gpt-oss-120b");
+const compatibleBrainModel = new Proxy(groqBrainModel, {
   get(target, prop, receiver) {
     if (prop === "specificationVersion") return "v2";
+
     const original = Reflect.get(target, prop, receiver);
     if (typeof original === "function" && (prop === "doStream" || prop === "doGenerate")) {
       return async (...args: any[]) => {
@@ -328,7 +331,8 @@ export const streamAsync = internalAction({
       );
       await result.consumeStream();
     } catch (error) {
-      console.error("Google Gemini Stream Error (Brain):", error);
+      console.error("Groq Stream Error (Brain):", error);
+
       throw error;
     }
   },

@@ -18,6 +18,7 @@ import { usePaginatedQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { PER_PAGE } from "@/lib/constants";
 import type { Task } from "@/features/tasks/lib/types";
+import { useMembers } from "@/features/members/components/member-provider";
 
 type TaskAssigneeCellProps = {
   task: Task;
@@ -79,21 +80,7 @@ function TabButton({
 export function TaskAssigneeCell({ task, onUpdate }: TaskAssigneeCellProps) {
   const [open, setOpen] = React.useState(false);
   const [tab, setTab] = React.useState<"people" | "agents">("people");
-  const trpc = useTRPC();
-  const { assigneeIds } = task;
-
-  const {
-    data: membersData,
-    isLoading: isLoadingMembers,
-    fetchNextPage: fetchMoreMembers,
-    hasNextPage: hasMoreMembers,
-    isFetchingNextPage,
-  } = useInfiniteQuery(
-    trpc.organization.listMembers.infiniteQueryOptions(
-      { limit: PER_PAGE },
-      { getNextPageParam: (last) => last?.nextCursor ?? undefined },
-    ),
-  );
+  const { members, isLoading: isLoadingMembers } = useMembers();
 
   const {
     results: agents,
@@ -106,10 +93,7 @@ export function TaskAssigneeCell({ task, onUpdate }: TaskAssigneeCellProps) {
     { initialNumItems: PER_PAGE },
   );
 
-  const members = React.useMemo(
-    () => membersData?.pages.flatMap((p) => p.items) ?? [],
-    [membersData],
-  );
+  const { assigneeIds } = task;
   const assignedMembers = members.filter((m) => assigneeIds.includes(m.id));
   const assignedAgents = agents.filter((a) => assigneeIds.includes(a._id));
   const totalAssigned = assignedMembers.length + assignedAgents.length;
@@ -124,11 +108,7 @@ export function TaskAssigneeCell({ task, onUpdate }: TaskAssigneeCellProps) {
   const membersStatus =
     isLoadingMembers && !members.length
       ? "LoadingFirstPage"
-      : hasMoreMembers
-        ? isFetchingNextPage
-          ? "LoadingMore"
-          : "CanLoadMore"
-        : "Exhausted";
+      : "Exhausted";
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -203,8 +183,8 @@ export function TaskAssigneeCell({ task, onUpdate }: TaskAssigneeCellProps) {
                     onToggle={() => toggle(m.id)}
                   >
                     <Avatar className="size-6">
-                      <AvatarImage src={m.profilePictureUrl || undefined} />
-                      <AvatarFallback className="text-xs font-semibold">
+                      <AvatarImage src={m.user?.imageUrl} alt={getMemberDisplayName(m)} />
+                      <AvatarFallback>
                         {getMemberInitials(m)}
                       </AvatarFallback>
                     </Avatar>
@@ -218,12 +198,6 @@ export function TaskAssigneeCell({ task, onUpdate }: TaskAssigneeCellProps) {
                     </div>
                   </AssigneeRow>
                 ))}
-                <InfiniteScroll
-                  status={membersStatus}
-                  isLoading={isLoadingMembers}
-                  loadMore={() => fetchMoreMembers()}
-                  numItems={PER_PAGE}
-                />
               </div>
             )
           ) : isLoadingAgents && !agents.length ? (

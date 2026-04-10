@@ -20,10 +20,12 @@ import {
   defaultStatuses,
   priorityOptions,
 } from "@/features/tasks/lib/constants";
+import { useMembers } from "@/features/members/components/member-provider";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import { api } from "../../../../convex/_generated/api";
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { PER_PAGE } from "@/lib/constants";
+import { BoardColumnSkeleton } from "./task-view-skeletons";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/client";
 import { TaskDialog } from "./task-dialog";
@@ -183,33 +185,41 @@ export default function TaskBoardView({ listId }: TaskBoardViewProps) {
               isDragging && "**:cursor-pointer",
             )}
           >
-            {defaultStatuses.map((taskStatus: TaskStatus) => {
-              const statusKey = taskStatus.id as Doc<"tasks">["status"];
-              const query = statusQueries[statusKey];
-              return (
-                <BoardColumn
-                  key={taskStatus.id}
-                  status={taskStatus}
-                  tasks={tasksByStatus[statusKey]}
-                  onAddTask={() => {
-                    setEditingTask(null);
-                    setDefaultStatus(statusKey);
-                    setIsDialogOpen(true);
-                  }}
-                  onTaskClick={(task) => {
-                    setEditingTask(task);
-                    setIsDialogOpen(true);
-                  }}
-                >
-                  <InfiniteScroll
-                    status={query.status}
-                    isLoading={query.isLoading}
-                    loadMore={query.loadMore}
-                    numItems={PER_PAGE}
-                  />
-                </BoardColumn>
-              );
-            })}
+            {todoQuery.isLoading && inProgressQuery.isLoading && completeQuery.isLoading ? (
+              <>
+                <BoardColumnSkeleton />
+                <BoardColumnSkeleton />
+                <BoardColumnSkeleton />
+              </>
+            ) : (
+              defaultStatuses.map((taskStatus: TaskStatus) => {
+                const statusKey = taskStatus.id as Doc<"tasks">["status"];
+                const query = statusQueries[statusKey];
+                return (
+                  <BoardColumn
+                    key={taskStatus.id}
+                    status={taskStatus}
+                    tasks={tasksByStatus[statusKey]}
+                    onAddTask={() => {
+                      setEditingTask(null);
+                      setDefaultStatus(statusKey);
+                      setIsDialogOpen(true);
+                    }}
+                    onTaskClick={(task) => {
+                      setEditingTask(task);
+                      setIsDialogOpen(true);
+                    }}
+                  >
+                    <InfiniteScroll
+                      status={query.status}
+                      isLoading={query.isLoading}
+                      loadMore={query.loadMore}
+                      numItems={PER_PAGE}
+                    />
+                  </BoardColumn>
+                );
+              })
+            )}
           </div>
         </DragDropContext>
       </div>
@@ -314,11 +324,7 @@ function TaskCard({
   index: number;
   onClick: () => void;
 }) {
-  const trpc = useTRPC();
-  const { data } = useQuery(
-    trpc.organization.listMembers.queryOptions({ limit: 100 }),
-  );
-  const members = data?.items ?? [];
+  const { members } = useMembers();
 
   const assignedMembers = React.useMemo(() => {
     return members.filter((m) => task.assigneeIds.includes(m.id));

@@ -35,8 +35,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useRouter } from "next/navigation";
 
 export function TeamGrid() {
+  const router = useRouter();
   const { user } = useAuth();
   const teams = useQuery(api.teams.listAll);
   const removeTeam = useMutation(api.teams.remove);
@@ -119,6 +121,15 @@ export function TeamGrid() {
               return (
                 <div 
                   key={team._id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => router.push(`/dashboard/teams/${team._id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      router.push(`/dashboard/teams/${team._id}`);
+                    }
+                  }}
                   className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d] transition-all hover:border-white/20 cursor-pointer"
                 >
                   {/* Card Header/Banner */}

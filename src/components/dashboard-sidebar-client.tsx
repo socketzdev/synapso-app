@@ -75,26 +75,28 @@ export default function DashboardSidebarClient({
       <header className="flex h-12 shrink-0 items-center justify-between bg-background border-b mb-2 -mx-2 px-4 shadow-sm">
         <div className="flex items-center gap-4">
           <WorkspaceHeader />
-          <div className="hidden lg:flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded border border-amber-200/50">
-            <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
-            <span>AI powered by <strong className="font-medium text-foreground">Groq</strong></span>
-          </div>
         </div>
 
-        {/* Centered Search Pill */}
+        {/* Exact Match Search Pill - More Compact */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-center">
           <button 
             onClick={() => setSearchOpen(true)}
-            className="flex items-center gap-3 px-4 py-1.5 bg-[#f6f7f9] hover:bg-[#eceef2] border border-[#d6d9de] rounded-full transition-all group w-[400px] shadow-sm"
+            className="flex items-center gap-2 px-3 py-1 bg-[#222] hover:bg-[#2A2A2A] border border-[#2A2A2A] rounded-full transition-all group w-[320px] shadow-sm ml-auto mr-auto"
           >
-            <div className="relative">
-              <Search className="size-4 text-[#65696d] group-hover:text-primary transition-colors" />
-              <div className="absolute -top-1 -right-1 size-2 bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 rounded-full blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Search className="size-4 text-gray-500 group-hover:text-gray-300 transition-colors" />
+            <div className="flex items-baseline gap-1.5 flex-1 overflow-hidden">
+               <span className="text-[13px] text-gray-400 font-semibold tracking-tight">Search</span>
+               <span className="text-[11px] text-gray-600 font-medium">Ctrl K</span>
             </div>
-            <span className="text-[13px] text-[#65696d] font-medium flex-1 text-left">Pesquisar...</span>
-            <div className="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
-              <Kbd className="bg-white border-[#d6d9de] shadow-none h-5 px-1 text-[10px] min-w-0">Ctrl</Kbd>
-              <Kbd className="bg-white border-[#d6d9de] shadow-none h-5 px-1 text-[10px] min-w-0">K</Kbd>
+            
+            <div 
+              onClick={(e) => {
+                e.stopPropagation();
+                open();
+              }}
+              className="flex items-center justify-center p-1 cursor-pointer transition-all hover:scale-110 active:scale-95 group/ai"
+            >
+               <Sparkles className="size-3.5 text-purple-500 transition-transform duration-500 group-hover/ai:rotate-[360deg]" />
             </div>
           </button>
         </div>

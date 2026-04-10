@@ -73,6 +73,8 @@ export default defineSchema({
       "status",
       "sortOrder",
     ])
+    .index("by_list_priority_sort", ["listId", "priority", "sortOrder"])
+    .index("by_list_dueDate_sort", ["listId", "dueDate", "sortOrder"])
     .searchIndex("search_by_title", {
       searchField: "title",
       filterFields: ["organizationId", "listId"],

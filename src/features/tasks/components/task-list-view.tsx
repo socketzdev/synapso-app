@@ -36,6 +36,7 @@ import { TaskPriorityCell } from "./task-priority-cell";
 import { TaskDialog } from "./task-dialog";
 import { DeleteConfirmDialog } from "@/components/delete-confirm-dialog";
 import { PER_PAGE } from "@/lib/constants";
+import { TaskListSkeleton } from "./task-view-skeletons";
 import type { Task } from "../lib/types";
 
 type TaskListViewProps = {
@@ -80,6 +81,10 @@ export default function TaskListView({ listId }: TaskListViewProps) {
       };
     })
     .filter(({ tasks }) => tasks.length > 0);
+
+  if (todoTasks.isLoading && inProgressTasks.isLoading) {
+    return <TaskListSkeleton />;
+  }
 
   if (
     !todoTasks.isLoading &&

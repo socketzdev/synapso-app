@@ -30,11 +30,13 @@ import {
   findTask,
   listMembers,
 } from "./tools";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGroq } from "@ai-sdk/groq";
 
-const google = createGoogleGenerativeAI({
-  apiKey: "AIzaSyAKd3avKlcMBQlLA4en8PYc_y45JfyfDYs",
+const groqProvider = createGroq({
+  apiKey: process.env.GROQ_API_KEY,
 });
+
+
 
 export type CreateAgentCtx = ToolCtx & {
   organizationId: string;
@@ -211,8 +213,9 @@ Use this structure exactly (translated to the user's language):
 CRITICAL: Always use the format {{type:id:name}} for all references. Never omit the name part.
 CRITICAL: Never return or display raw IDs to the user—names only in responses.`;
 
-const geminiModel = google("gemini-1.5-flash");
-const compatibleModel = new Proxy(geminiModel, {
+const groqModel = groqProvider("openai/gpt-oss-120b");
+const compatibleModel = new Proxy(groqModel, {
+
   get(target, prop, receiver) {
     if (prop === "specificationVersion") return "v2";
     const original = Reflect.get(target, prop, receiver);
@@ -356,7 +359,8 @@ export const streamAsync = internalAction({
       );
       await result.consumeStream();
     } catch (error) {
-      console.error("Google Gemini Stream Error (Super Agents):", error);
+      console.error("Groq Stream Error (Super Agents):", error);
+
       throw error;
     }
   },

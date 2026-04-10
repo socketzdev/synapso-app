@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { 
   Users, 
   User, 
   BarChart3, 
   Plus, 
   ChevronDown,
-  Hash,
   UserPlus
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { getIcon } from "@/components/icon-picker";
 
+
 interface TeamSidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
@@ -29,7 +30,13 @@ interface TeamSidebarProps {
 }
 
 export function TeamSidebar({ activeTab, setActiveTab, onCreateClick }: TeamSidebarProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const myTeams = useQuery(api.teams.getMyTeams);
+  const allPeople = useQuery(api.teams.listAllMembers);
+
+  const isTeamsListRoute =
+    pathname === "/dashboard/teams" || pathname === "/dashboard/teams/";
 
   const categories = [
     { id: "all-teams", name: "All Teams", icon: Users },
@@ -77,18 +84,28 @@ export function TeamSidebar({ activeTab, setActiveTab, onCreateClick }: TeamSide
           {categories.map((cat) => (
             <button
               key={cat.id}
-              onClick={() => setActiveTab(cat.id)}
+              type="button"
+              onClick={() => {
+                setActiveTab(cat.id);
+                if (!isTeamsListRoute) {
+                  router.push("/dashboard/teams");
+                }
+              }}
               className={cn(
                 "flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
-                activeTab === cat.id
+                activeTab === cat.id && isTeamsListRoute
                   ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground"
+                  : "text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground",
               )}
             >
               <cat.icon className="size-4" />
               <span className="flex-1 text-left">{cat.name}</span>
               <span className="text-[10px] text-muted-foreground/50 tabular-nums">
-                {cat.id === "all-teams" ? (myTeams?.length || 0) : (cat.id === "all-people" ? 2 : "")}
+                {cat.id === "all-teams"
+                  ? (myTeams?.length || 0)
+                  : cat.id === "all-people"
+                    ? (allPeople?.length ?? "")
+                    : ""}
               </span>
             </button>
           ))}
@@ -101,11 +118,18 @@ export function TeamSidebar({ activeTab, setActiveTab, onCreateClick }: TeamSide
           <div className="mt-2 space-y-1">
             {myTeams?.map((team: any) => {
               const Icon = getIcon(team.icon);
+              const teamPath = `/dashboard/teams/${team._id}`;
+              const isTeamRoute = pathname === teamPath;
               return (
                 <button
                   key={team._id}
+                  type="button"
+                  onClick={() => router.push(teamPath)}
                   className={cn(
-                    "flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer"
+                    "flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors cursor-pointer",
+                    isTeamRoute
+                      ? "bg-accent text-accent-foreground"
+                      : "text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground",
                   )}
                 >
                   <div className={cn(

@@ -6,6 +6,7 @@ import { ConvexClientProvider } from "@/components/convex-client-provider";
 import { TRPCReactProvider } from "@/trpc/client";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ShortcutsProvider } from "@/components/ShortcutsProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,21 +38,23 @@ export default function RootLayout({
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        suppressHydrationWarning
       >
-        <ConvexClientProvider>
-          <TRPCReactProvider>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="system"
-              enableSystem
-              disableTransitionOnChange
-              enableColorScheme={false}
-            >
-              <NuqsAdapter>{children}</NuqsAdapter>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <ConvexClientProvider>
+            <TRPCReactProvider>
+              <NuqsAdapter>
+                {children}
+              </NuqsAdapter>
               <Toaster />
-            </ThemeProvider>
-          </TRPCReactProvider>
-        </ConvexClientProvider>
+            </TRPCReactProvider>
+          </ConvexClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
