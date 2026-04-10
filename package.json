@@ -1,7 +1,7 @@
 {
-  "name": "up",
-  "version": "0.1.0",
-  "private": true,
+  "name": "synapso",
+  "version": "1.0.0",
+  "description": "Collaborative project management workspace with real-time sync and AI agents.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
