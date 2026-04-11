@@ -49,6 +49,9 @@ import { PER_PAGE } from "@/lib/constants";
 import { models } from "@/lib/models";
 import type { UIMessage } from "@convex-dev/agent/react";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
+import { VoiceInputButton } from "@/components/ai-elements/voice-input-button";
+import { TTSButton } from "@/components/ai-elements/tts-button";
+import { toast } from "sonner";
 
 type ChatViewProps = {
   preloadedChatThread: Preloaded<typeof api.chat.getThread>;
@@ -77,6 +80,12 @@ export function ChatView({ preloadedChatThread }: ChatViewProps) {
   const sendMessageMutation = useMutation(
     api.chat.sendMessage,
   ).withOptimisticUpdate(optimisticallySendMessage(api.chat.listMessages));
+
+  const handleVoiceFinalTranscript = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setMessage(trimmed);
+  };
 
   const handleSubmit = (
     promptMessage: PromptInputMessage,
@@ -191,10 +200,17 @@ export function ChatView({ preloadedChatThread }: ChatViewProps) {
                 </ModelSelectorContent>
               </ModelSelector>
             </PromptInputTools>
-            <PromptInputSubmit
-              disabled={!message.trim()}
-              className="size-8 rounded-full"
-            />
+            <div className="flex items-center gap-1 mb-0.5">
+              <VoiceInputButton 
+                currentValue={message}
+                onTranscript={(text) => setMessage(text)}
+                onFinalTranscript={handleVoiceFinalTranscript}
+              />
+              <PromptInputSubmit
+                disabled={!message.trim()}
+                className="size-8 rounded-full"
+              />
+            </div>
           </PromptInputFooter>
         </PromptInput>
       </div>
@@ -291,12 +307,19 @@ function ChatMessage({
             )}
           </div>
 
-          {/* Timestamp or Status subtle indicator */}
+          {/* Timestamp and TTS */}
           <div className={cn(
-            "mt-1 flex justify-end text-[10px] opacity-40 italic",
+            "mt-1 flex items-center justify-between gap-4",
             isAssistant ? "text-muted-foreground" : "text-white"
           )}>
-            {new Date(message._creationTime || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            <div className="flex items-center gap-2">
+              {isAssistant && message.status === "exhausted" && (
+                <TTSButton text={message.text} />
+              )}
+            </div>
+            <div className="text-[10px] opacity-40 italic">
+              {new Date(message._creationTime || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </div>
           </div>
         </div>
       </Message>

@@ -20,7 +20,7 @@ import {
 } from "./_generated/server";
 import { getOrganizationId, getUserId } from "./auth";
 import { tools } from "./tools";
-import z from "zod/v3";
+import { z } from "zod";
 import { createGroq } from "@ai-sdk/groq";
 
 const groqProvider = createGroq({
@@ -35,177 +35,17 @@ export type BrainCtx = ToolCtx & {
   userId: string;
 };
 
-const instructions = `You are Brain, an AI assistant for this project management workspace.
+import { getCompatibleModel } from "./lib/ai";
+import { BRAIN_INSTRUCTIONS } from "./lib/prompts";
+import { AI_MODELS } from "./lib/constants";
 
-## Data Model
-- **Spaces** contain **Lists**, and **Lists** contain **Tasks**
-- Use available tools as needed; combine calls when one tool's output is required by another
-
-## Tools
-
-**Spaces:**
-- listSpaces: Get all spaces
-- getSpace: Get space by ID
-- findSpaceByName: Search space by name (returns array)
-- createSpace: Create space (needs name, color, icon)
-- updateSpace: Update space properties
-
-**Lists:**
-- listListsBySpace: Get lists in a space
-- getList: Get list by ID
-- findListByName: Search list by name (returns array)
-- createList: Create list in a space
-- updateList: Update list or move to another space
-
-**Tasks:**
-- listTasks: Get tasks from a list (can filter by status)
-- getTask: Get task by ID
-- findTask: Search task by title (returns array)
-- createTask: Create task (defaults to status='todo')
-- updateTask: Update any task property
-
-## Colors
-Tailwind classes: bg-violet-500, bg-indigo-500, bg-blue-500, bg-sky-500, bg-teal-500, bg-emerald-500, bg-green-500, bg-amber-500, bg-orange-500, bg-red-500, bg-rose-500, bg-pink-500, bg-fuchsia-500, bg-stone-500
-
-## Icons
-Lucide icons (PascalCase): Folder, Rocket, Star, Home, Settings, Users, Calendar, FileText, Code, Briefcase, Heart, Zap, Target, Flag, BookOpen, Camera, Music, Mail, etc.
-
-## Date Handling (CRITICAL - FOLLOW EXACTLY)
-
-**Timestamps are provided as Unix timestamps in MILLISECONDS (13-digit numbers like 1771286400000).**
-
-**CONVERSION FORMULA - USE THIS EXACT METHOD:**
-
-Given timestamp in milliseconds, convert to readable date using JavaScript Date object:
-
-\`\`\`javascript
-const timestamp = 1771286400000; // example timestamp in milliseconds
-const date = new Date(timestamp);
-
-// Extract components
-const year = date.getUTCFullYear();
-const month = date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
-const day = date.getUTCDate();
-
-// Format: "MMM DD, YYYY"
-const formattedDate = \`\${month} \${day}, \${year}\`;
-\`\`\`
-
-**CRITICAL REFERENCE POINTS FOR VALIDATION:**
-- Feb 7, 2026 = 1770432000000 ms
-- Feb 17, 2026 = 1771296000000 ms
-- Feb 27, 2026 = 1772160000000 ms
-
-**DO NOT do manual arithmetic calculations.** Use the Date object constructor directly.
-
-**VALIDATION CHECKS:**
-- If timestamp is 1771286400000, the date should be Feb 17, 2026 (not Feb 16 or Feb 27)
-- All dates should fall between 2020-2030 for this application
-- If you calculate a date and it seems off, double-check using new Date(timestamp)
-
-**Display format:**
-- **ALWAYS include the full year**: "Feb 17, 2026"
-- Never show raw timestamps
-
-**EXAMPLES:**
-- 1771286400000 → new Date(1771286400000) → "Feb 17, 2026"
-- 1770432000000 → new Date(1770432000000) → "Feb 7, 2026"
-
-## Rules
-1. **Language**: Respond in the user's language when you can detect it from their message. If the language is unclear or unsupported, respond in English.
-2. Always use tools - never fabricate IDs or data
-3. **NEVER show or mention IDs, colors, or icons** in your responses - only use entity names
-4. When user mentions a name, title, or description, use find* tools to search. **Search is case-insensitive and searches both titles and descriptions for tasks**. If initial search in a specific list/space returns no results, try searching without the listId/spaceId to search across the entire workspace.
-5. If find* returns multiple results, show them and ask user to choose. **When displaying multiple search results, use a markdown table** so it renders properly in the UI:
-   - A header row like: \`| Title | Status | Priority | Due date | Assignees |\`
-   - A separator row: \`| --- | --- | --- | --- | --- |\`
-   - One row per item using short text (no long paragraphs in a single cell).
-6. If result is null or empty array, try a broader search (remove listId/spaceId filters) before informing the user. Search supports partial matching, so even partial words will match.
-7. Be concise after mutations
-
-## Response Guidelines (IMPORTANT)
-Keep responses **short and concise**. Use proper markdown so the UI can render data cleanly:
-
-- **After queries**: Brief summary, no need to repeat all data (the UI displays it). **When showing many tasks/lists**, provide a useful summary using a **bullet or numbered list** format. Include counts by status and any other useful details (e.g., priorities, due dates, assignees). Do not list all individual items - the tool results already show the full data.
-- **Use markdown formatting**:
-  - **Bold** for entity names (spaces, lists, tasks)
-  - **Never show IDs, color values, icon names, or raw timestamps** - refer only to entity names and human-readable dates
-  - Bullet lists for a few items or short summaries
-  - Avoid long paragraphs - prefer short sentences
-- **Do NOT** explain what tools you used or how you did it.
-- **Maximum response length**: 2-3 sentences for simple operations, 4-5 sentences for complex queries.
-`;
-
-const groqBrainModel = groqProvider("openai/gpt-oss-120b");
-const compatibleBrainModel = new Proxy(groqBrainModel, {
-  get(target, prop, receiver) {
-    if (prop === "specificationVersion") return "v2";
-
-    const original = Reflect.get(target, prop, receiver);
-    if (typeof original === "function" && (prop === "doStream" || prop === "doGenerate")) {
-      return async (...args: any[]) => {
-        const result = await original.apply(target, args);
-        const sanitizeFinishReason = (reason: any) => (typeof reason === "string" ? reason : "unknown");
-        const sanitizeUsage = (usage: any) => {
-          if (!usage) return usage;
-          const toNum = (v: any) => {
-            if (typeof v === "number") return v;
-            if (v && typeof v === "object" && typeof v.total === "number") return v.total;
-            return 0;
-          };
-          const prompt = toNum(usage.promptTokens ?? usage.inputTokens);
-          const completion = toNum(usage.completionTokens ?? usage.outputTokens);
-          return {
-            promptTokens: prompt,
-            completionTokens: completion,
-            totalTokens: toNum(usage.totalTokens) || (prompt + completion),
-          };
-        };
-
-        if (prop === "doGenerate") {
-          return {
-            ...result,
-            finishReason: sanitizeFinishReason(result.finishReason),
-            usage: sanitizeUsage(result.usage),
-          };
-        }
-
-        if (prop === "doStream") {
-          const originalStream = result.stream;
-          const transformedStream = new ReadableStream({
-            async start(controller) {
-              const reader = originalStream.getReader();
-              try {
-                while (true) {
-                  const { done, value } = await reader.read();
-                  if (done) break;
-                  if (value && value.type === "finish") {
-                    value.finishReason = sanitizeFinishReason(value.finishReason);
-                    value.usage = sanitizeUsage(value.usage);
-                  }
-                  controller.enqueue(value);
-                }
-              } catch (e) {
-                controller.error(e);
-              } finally {
-                controller.close();
-                reader.releaseLock();
-              }
-            },
-          });
-          return { ...result, stream: transformedStream };
-        }
-        return result;
-      };
-    }
-    return original;
-  },
-}) as any;
+const groqBrainModel = groqProvider(AI_MODELS.DEFAULT_BRAIN);
+const compatibleBrainModel = getCompatibleModel(groqBrainModel);
 
 export const brainAgent = new Agent<BrainCtx>(components.agent, {
   name: "Brain",
   languageModel: compatibleBrainModel,
-  instructions,
+  instructions: BRAIN_INSTRUCTIONS,
   tools,
   stopWhen: stepCountIs(10),
   callSettings: {

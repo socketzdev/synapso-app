@@ -51,6 +51,8 @@ import { InfiniteScroll } from "@/components/infinite-scroll";
 import { PER_PAGE } from "@/lib/constants";
 import { models } from "@/lib/models";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
+import { VoiceInputButton } from "@/components/ai-elements/voice-input-button";
+import { TTSButton } from "@/components/ai-elements/tts-button";
 
 interface AgentChatSectionProps {
   threadId: string;
@@ -223,11 +225,20 @@ export function AgentChatSection({ threadId }: AgentChatSectionProps) {
               </ModelSelectorContent>
             </ModelSelector>
           </PromptInputTools>
-          <PromptInputSubmit
-            disabled={!message.trim() || isDisabled}
-            status={submitStatus}
-            className="size-8 rounded-full"
-          />
+          <PromptInputTools className="gap-1.5 px-1 pb-1">
+            <VoiceInputButton
+              currentValue={message}
+              onTranscript={(text) => setMessage(text)}
+              onFinalTranscript={(text) => setMessage(text)}
+              disabled={isDisabled}
+              className="size-8"
+            />
+            <PromptInputSubmit
+              disabled={!message.trim() || isDisabled}
+              status={submitStatus}
+              className="size-8 rounded-full"
+            />
+          </PromptInputTools>
         </PromptInputFooter>
       </PromptInput>
     </div>
@@ -266,6 +277,12 @@ function ChatMessage({ message }: { message: UIMessage }) {
         )}
 
         {!isStreaming && visibleText && <MessageResponse>{visibleText}</MessageResponse>}
+        
+        {message.role === "assistant" && message.status !== "streaming" && (
+          <div className="flex items-center mt-2">
+            <TTSButton text={message.text} />
+          </div>
+        )}
       </MessageContent>
     </Message>
   );

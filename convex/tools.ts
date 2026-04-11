@@ -1,6 +1,6 @@
 import { createTool } from "@convex-dev/agent";
 import type { ToolSet } from "ai";
-import z from "zod/v3";
+import { z } from "zod";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { BrainCtx } from "./brain";

@@ -31,6 +31,16 @@ export const create = mutation({
       joinedAt: Date.now(),
     });
 
+    // Cria o canal padrão "Geral"
+    await ctx.db.insert("channels", {
+      teamId,
+      name: "geral",
+      description: "Canal padrão para conversas da equipe",
+      type: "public",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+
     return teamId;
   },
 });
@@ -191,11 +201,28 @@ export const removeMember = mutation({
 export const getMembers = query({
   args: { teamId: v.id("teams") },
   handler: async (ctx, { teamId }) => {
-    const members = await ctx.db
+    const memberships = await ctx.db
       .query("teamMembers")
       .withIndex("by_team", (q) => q.eq("teamId", teamId))
       .collect();
-    return members;
+
+    const membersWithProfiles = [];
+    for (const membership of memberships) {
+      const profile = await ctx.db
+        .query("users")
+        .withIndex("by_userId", (q) => q.eq("userId", membership.userId))
+        .unique();
+      
+      membersWithProfiles.push({
+        ...membership,
+        profile: profile || {
+          name: "User",
+          pictureUrl: undefined,
+        },
+      });
+    }
+
+    return membersWithProfiles;
   },
 });
 
@@ -204,31 +231,42 @@ export const listAllMembers = query({
   handler: async (ctx) => {
     const orgId = await getOrganizationId(ctx);
     
-    // 1. Get all teams in the organization
     const teams = await ctx.db
       .query("teams")
       .withIndex("by_organization", (q) => q.eq("organizationId", orgId))
       .collect();
 
     const teamIds = teams.map((t) => t._id);
+    const allUserIds = new Set<string>();
 
-    // 2. Get all unique members from those teams
-    const allMemberships = [];
     for (const teamId of teamIds) {
-      const members = await ctx.db
+      const memberships = await ctx.db
         .query("teamMembers")
         .withIndex("by_team", (q) => q.eq("teamId", teamId))
         .collect();
-      allMemberships.push(...members);
+      memberships.forEach(m => allUserIds.add(m.userId));
     }
 
-    // 3. De-duplicate by userId
-    const uniqueUserIds = Array.from(new Set(allMemberships.map((m) => m.userId)));
+    const uniqueUserIds = Array.from(allUserIds);
+    const membersWithProfiles = [];
 
-    return uniqueUserIds.map((userId) => ({
-      userId,
-      role: "Member", // Placeholder until we have a proper user/org profile table
-      status: "online" as const, // Placeholder
-    }));
+    for (const userId of uniqueUserIds) {
+      const profile = await ctx.db
+        .query("users")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .unique();
+      
+      membersWithProfiles.push({
+        userId,
+        role: "Member",
+        status: "online" as const,
+        profile: profile || {
+          name: "User",
+          pictureUrl: undefined,
+        },
+      });
+    }
+
+    return membersWithProfiles;
   },
 });

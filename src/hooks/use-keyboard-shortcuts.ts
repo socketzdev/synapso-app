@@ -66,10 +66,10 @@ export const useKeyboardShortcuts = () => {
             router.push("/");
             break;
           case "i":
-            router.push("/inbox");
+            router.push("/dashboard");
             break;
           case "d":
-            router.push("/dashboards");
+            router.push("/dashboard");
             break;
         }
       }

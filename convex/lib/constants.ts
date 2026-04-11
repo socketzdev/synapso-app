@@ -48,3 +48,12 @@ export const DEFAULT_AGENT_TOOLS = [
   { id: "findTask", name: "Find task by name" },
   { id: "listMembers", name: "List members" },
 ] as const;
+export const AI_MODELS = {
+  DEFAULT_BRAIN: "openai/gpt-oss-120b",
+  COMPATIBILITY_VERSION: "v2",
+} as const;
+
+export const PAGINATION = {
+  DEFAULT_LIMIT: 50,
+  MAX_LIMIT: 100,
+} as const;

@@ -23,6 +23,7 @@ import { PER_PAGE } from "@/lib/constants";
 import { type MessageStatus } from "../lib/types";
 import { ChatToolResults } from "./chat-tool-results";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
+import { TTSButton } from "@/components/ai-elements/tts-button";
 
 export function MessagesView({
   threadId,
@@ -106,7 +107,12 @@ function ChatMessage({ message }: { message: UIMessage }) {
 
 
       {message.role === "assistant" && message.status !== "streaming" && (
-        <ChatToolResults parts={message.parts} />
+        <div className="flex flex-col gap-2">
+          <ChatToolResults parts={message.parts} />
+          <div className="flex items-center">
+            <TTSButton text={message.text} />
+          </div>
+        </div>
       )}
     </Message>
   );

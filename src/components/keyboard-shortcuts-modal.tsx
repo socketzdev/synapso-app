@@ -50,8 +50,8 @@ const SHORTCUTS: Record<string, { label: string; keys: string[] }[]> = {
   ],
   navigation: [
     { label: "Go to Home", keys: ["H"] },
-    { label: "Go to Inbox", keys: ["I"] },
-    { label: "Go to Dashboards", keys: ["D"] },
+    { label: "Go to Spaces", keys: ["I"] },
+    { label: "Go to Dashboard", keys: ["D"] },
     { label: "Close any task or window", keys: ["Esc"] },
   ],
   "text-editor": [

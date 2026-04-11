@@ -32,6 +32,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { SUGGESTED_AGENTS } from "@/features/agents/lib/constants";
 import { models } from "@/lib/models";
+import { VoiceInputButton } from "@/components/ai-elements/voice-input-button";
 
 export default function AgentsPage() {
   const router = useRouter();
@@ -150,10 +151,18 @@ export default function AgentsPage() {
                   </ModelSelectorContent>
                 </ModelSelector>
               </PromptInputTools>
-              <PromptInputSubmit
-                disabled={!message.trim() || isLoading}
-                className="size-8 rounded-full"
-              />
+              <PromptInputTools className="gap-1.5">
+                <VoiceInputButton
+                  currentValue={message}
+                  onTranscript={(text) => setMessage(text)}
+                  onFinalTranscript={(text) => setMessage(text)}
+                  disabled={isLoading}
+                />
+                <PromptInputSubmit
+                  disabled={!message.trim() || isLoading}
+                  className="size-8 rounded-full"
+                />
+              </PromptInputTools>
             </PromptInputFooter>
           </PromptInput>
 

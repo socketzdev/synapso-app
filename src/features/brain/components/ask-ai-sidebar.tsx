@@ -25,6 +25,7 @@ import { MessagesView } from "./chat-messages";
 import { ChatEmptyState } from "./chat-empty-state";
 import { ThreadListOverlay } from "./thread-list-overlay";
 import { type MessageStatus } from "../lib/types";
+import { VoiceInputButton } from "@/components/ai-elements/voice-input-button";
 
 type AskAISidebarProps = {
   preloadedCurrentThread: Preloaded<typeof api.brain.getCurrentThread>;
@@ -173,7 +174,13 @@ export function AskAISidebar({ preloadedCurrentThread }: AskAISidebarProps) {
             <PromptInputTools>
               <ResourcePicker spaces={spaces} />
             </PromptInputTools>
-            <PromptInputTools>
+            <PromptInputTools className="gap-1">
+              <VoiceInputButton
+                currentValue={message}
+                onTranscript={(text) => setMessage(text)}
+                onFinalTranscript={(text) => setMessage(text)}
+                disabled={isDisabled}
+              />
               <PromptInputSubmit
                 disabled={!message.trim() || isDisabled}
                 status={messageStatus}

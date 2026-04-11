@@ -1,12 +1,22 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+// Schema v1.1 - Added Slack-style chat tables
+
 export default defineSchema({
   onboarding: defineTable({
     workosOrganizationId: v.string(),
     workspaceType: v.optional(v.string()),
     manageType: v.optional(v.string()),
   }).index("by_workos_organization_id", ["workosOrganizationId"]),
+
+  users: defineTable({
+    userId: v.string(), // Clerk/WorkOS ID
+    name: v.string(),
+    email: v.string(),
+    pictureUrl: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_userId", ["userId"]),
 
   spaces: defineTable({
     name: v.string(),
@@ -177,5 +187,48 @@ export default defineSchema({
   })
     .index("by_team", ["teamId"])
     .index("by_user", ["userId"])
+    .index("by_team_and_user", ["teamId", "userId"]),
+
+  channels: defineTable({
+    teamId: v.id("teams"),
+    name: v.string(),
+    description: v.optional(v.string()),
+    type: v.union(v.literal("public"), v.literal("private")),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_team", ["teamId"])
+    .index("by_team_name", ["teamId", "name"]),
+
+  channelMessages: defineTable({
+    channelId: v.id("channels"),
+    userId: v.string(), // ID do usuário ou ID do agente
+    body: v.string(),
+    type: v.union(v.literal("text"), v.literal("ai"), v.literal("system")),
+    parentId: v.optional(v.id("channelMessages")), // Para threads
+    threadCount: v.optional(v.number()), // Cache do número de respostas
+    editedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_channel", ["channelId"])
+    .index("by_parent", ["parentId"])
+    .index("by_channel_created", ["channelId", "createdAt"]),
+
+  reactions: defineTable({
+    messageId: v.id("channelMessages"),
+    userId: v.string(),
+    emoji: v.string(),
+  })
+    .index("by_message", ["messageId"])
+    .index("by_message_and_user", ["messageId", "userId"]),
+
+  presence: defineTable({
+    teamId: v.id("teams"),
+    userId: v.string(),
+    status: v.union(v.literal("online"), v.literal("offline"), v.literal("typing")),
+    channelId: v.optional(v.id("channels")), // Onde está digitando
+    lastSeen: v.number(),
+  })
+    .index("by_team", ["teamId"])
     .index("by_team_and_user", ["teamId", "userId"]),
 });
