@@ -68,6 +68,21 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
   const sendMessage = useMutation(api.teamChat.sendMessage);
   const updatePresence = useMutation(api.teamChat.updatePresence);
 
+  // --- Presence Tracking ---
+  useEffect(() => {
+    if (channelId && teamId) {
+      // Mark as online when channel changes
+      updatePresence({ teamId: teamId as any, status: "online", channelId });
+      
+      // Heartbeat to keep online status
+      const interval = setInterval(() => {
+        updatePresence({ teamId: teamId as any, status: "online", channelId });
+      }, 30000); // Every 30s
+      
+      return () => clearInterval(interval);
+    }
+  }, [channelId, teamId, updatePresence]);
+
   // --- Autocomplete States ---
   const [suggestionType, setSuggestionType] = useState<"member" | "channel" | "command" | null>(null);
   const [suggestionFilter, setSuggestionFilter] = useState("");

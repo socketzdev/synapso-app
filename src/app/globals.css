@@ -1,7 +1,5 @@
 @import "../../node_modules/tailwindcss/index.css";
 @import "tw-animate-css";
-@import "@radix-ui/themes/styles.css";
-@import "@workos-inc/widgets/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 

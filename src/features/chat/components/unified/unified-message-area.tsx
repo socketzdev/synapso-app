@@ -27,6 +27,7 @@ export function UnifiedMessageArea() {
   
   const channel = useQuery(api.teamChat.getChannel, activeChannelId ? { id: activeChannelId } : "skip");
   const channels = useQuery(api.teamChat.listChannels, teamId ? { teamId } : "skip");
+  const presence = useQuery(api.teamChat.listPresence, teamId ? { teamId } : "skip");
   const me = useQuery(api.teamChat.getMe);
 
   // Auto-select general channel if none active
@@ -53,6 +54,23 @@ export function UnifiedMessageArea() {
 
   if (!channel) return <div className="flex-1 bg-zinc-950/20" />;
 
+  const activeInChannel = presence?.filter(p => p.channelId === activeChannelId && (p.status === "online" || p.status === "typing")) || [];
+  
+  // Combine real presence with a fallback for "me"
+  const displayUsers = [...activeInChannel];
+  if (me && !displayUsers.find(p => p.userId === me.userId)) {
+    displayUsers.push({
+      _id: "me" as any,
+      userId: me.userId,
+      status: "online",
+      channelId: activeChannelId as any,
+      lastSeen: Date.now(),
+      teamId: teamId as any,
+      pictureUrl: me.pictureUrl,
+      name: me.name
+    });
+  }
+
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-zinc-950/20 relative overflow-hidden">
       {/* Header Area */}
@@ -76,16 +94,23 @@ export function UnifiedMessageArea() {
         </div>
 
         <div className="flex items-center gap-1.5">
-           <div className="flex -space-x-2 items-center mr-4">
-              {[1, 2, 3].map((i) => (
-                 <Avatar key={i} className="size-7 border-2 border-zinc-900 rounded-lg shadow-xl ring-1 ring-white/5">
-                    <AvatarFallback className="text-[8px] bg-zinc-800 text-muted-foreground font-black">+{i}</AvatarFallback>
-                 </Avatar>
-              ))}
-              <div className="size-7 rounded-lg bg-primary/10 border-2 border-zinc-900 flex items-center justify-center text-[10px] text-primary font-black shadow-lg">
-                 12
-              </div>
-           </div>
+           {displayUsers.length > 0 && (
+             <div className="flex -space-x-1 items-center mr-4">
+                {displayUsers.slice(0, 5).map((p: any) => (
+                   <Avatar key={p._id} className="size-7 border-2 border-zinc-900 rounded-full shadow-xl ring-1 ring-white/5 bg-zinc-800">
+                      <AvatarImage src={p.pictureUrl} className="object-cover" />
+                      <AvatarFallback className="text-[10px] bg-primary/20 text-primary font-bold flex items-center justify-center">
+                        {(p.name || p.userId).slice(0, 1).toUpperCase()}
+                      </AvatarFallback>
+                   </Avatar>
+                ))}
+                {displayUsers.length > 5 && (
+                  <div className="size-7 rounded-full bg-primary/10 border-2 border-zinc-900 flex items-center justify-center text-[10px] text-primary font-black shadow-lg z-10">
+                     +{displayUsers.length - 5}
+                  </div>
+                )}
+             </div>
+           )}
 
            <div className="h-6 w-[1px] bg-white/5 mx-2" />
 

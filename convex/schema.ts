@@ -207,12 +207,37 @@ export default defineSchema({
     type: v.union(v.literal("text"), v.literal("ai"), v.literal("system")),
     parentId: v.optional(v.id("channelMessages")), // Para threads
     threadCount: v.optional(v.number()), // Cache do número de respostas
+    mentions: v.optional(v.array(v.string())), // IDs de usuários mencionados
     editedAt: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index("by_channel", ["channelId"])
     .index("by_parent", ["parentId"])
-    .index("by_channel_created", ["channelId", "createdAt"]),
+    .index("by_channel_created", ["channelId", "createdAt"])
+    .searchIndex("search_body", {
+      searchField: "body",
+      filterFields: ["channelId"],
+    }),
+
+  readReceipts: defineTable({
+    channelId: v.id("channels"),
+    userId: v.string(),
+    lastReadMessageId: v.id("channelMessages"),
+    updatedAt: v.number(),
+  })
+    .index("by_channel_and_user", ["channelId", "userId"]),
+
+  notifications: defineTable({
+    userId: v.string(), // Destinatário
+    issuerId: v.string(), // Quem gerou (usuário ou agente)
+    type: v.union(v.literal("mention"), v.literal("reply"), v.literal("system")),
+    targetId: v.string(), // ID da mensagem, canal ou tarefa relacionada
+    channelId: v.optional(v.id("channels")),
+    isRead: v.boolean(),
+    createdAt: v.number(),
+  })
+    .index("by_user_read", ["userId", "isRead"])
+    .index("by_user_created", ["userId", "createdAt"]),
 
   reactions: defineTable({
     messageId: v.id("channelMessages"),

@@ -24,6 +24,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { NotificationCenter } from "./notification-center";
+
 export function ChatSidebar() {
   const { teamId, activeChannelId, setActiveChannelId } = useChat();
   
@@ -43,17 +45,27 @@ export function ChatSidebar() {
   return (
     <div className="w-64 flex flex-col bg-background border-r border-white/5 h-full shrink-0">
       {/* Team Header */}
-      <div className="h-14 px-4 flex items-center justify-between border-b border-white/5 hover:bg-white/5 cursor-pointer transition-colors transition-all">
-        <div className="flex items-center gap-2 overflow-hidden">
-          <div className={cn("size-6 rounded flex items-center justify-center text-[10px] font-bold text-white shrink-0", team.color || "bg-indigo-500")}>
+      <div className="h-14 px-4 flex items-center justify-between border-b border-white/5 hover:bg-white/5 cursor-pointer transition-all group">
+        <div className="flex items-center gap-2 overflow-hidden flex-1">
+          <div className={cn("size-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0 shadow-lg ring-1 ring-white/10", team.color || "bg-indigo-500")}>
             {team.name.charAt(0).toUpperCase()}
           </div>
-          <h2 className="font-bold text-sm truncate">{team.name}</h2>
-          <ChevronDown className="size-3 text-muted-foreground" />
+          <div className="flex flex-col min-w-0">
+            <h2 className="font-bold text-sm truncate group-hover:text-primary transition-colors">{team.name}</h2>
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+              <Circle className="size-1.5 fill-green-500 text-green-500" />
+              <span>Online</span>
+            </div>
+          </div>
+          <ChevronDown className="size-3 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
-        <Button variant="ghost" size="icon" className="size-8 rounded-full">
-          <Settings className="size-4 text-muted-foreground" />
-        </Button>
+        
+        <div className="flex items-center gap-1 ml-2">
+          <NotificationCenter />
+          <Button variant="ghost" size="icon-sm" className="size-8 rounded-lg hover:bg-white/5">
+            <Settings className="size-4 text-muted-foreground hover:text-foreground transition-colors" />
+          </Button>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto py-4 space-y-6">

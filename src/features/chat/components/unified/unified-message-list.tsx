@@ -41,24 +41,23 @@ function SlackDirectWelcome() {
   return (
     <div className="flex-1 flex flex-col p-8 pt-16 max-w-3xl animate-in fade-in slide-in-from-bottom-2 duration-700">
       <div className="mb-6">
-        <Avatar className="size-20 border-2 border-white/5 shadow-2xl">
+        <Avatar className="size-20 border-2 border-white/5 shadow-2xl rounded-full overflow-hidden">
           <AvatarImage src={me?.pictureUrl} className="object-cover" />
-          <AvatarFallback className="bg-gradient-to-br from-indigo-500/20 to-purple-500/20 text-indigo-400 text-3xl font-bold">
+          <AvatarFallback className="bg-gradient-to-br from-indigo-500/20 to-purple-500/20 text-indigo-400 text-3xl font-bold flex items-center justify-center">
             {me?.name?.slice(0, 1).toUpperCase()}
           </AvatarFallback>
         </Avatar>
       </div>
 
       <h1 className="text-2xl font-black tracking-tight mb-2 text-foreground">
-        This is the very beginning of your direct message history with <span className="text-primary">@{me?.name || "you"}</span>
+        This is your personal space
       </h1>
-      <p className="text-muted-foreground text-[13px] leading-relaxed max-w-xl">
-        This is your own personal space for drafting messages, storing files, or just talking to yourself. 
-        Only you can see this history. Use it wisely!
+      <p className="text-muted-foreground text-[15px] leading-relaxed max-w-xl font-medium">
+        It's just you and your brilliant ideas! Draft messages, set reminders, or store ideas and files for easy access later.
       </p>
       
       <div className="mt-8 flex items-center gap-2">
-        <Button variant="outline" size="sm" className="h-8 text-xs bg-white/[0.02] border-white/5 hover:bg-white/5 rounded-md">
+        <Button variant="outline" size="sm" className="h-8 text-xs bg-white/[0.02] border-white/5 hover:bg-white/5 rounded-md font-bold">
           Edit Profile
         </Button>
       </div>
@@ -72,6 +71,9 @@ export function UnifiedMessageList({ channelId, isSelfDM }: MessageListProps) {
     { channelId },
     { initialNumItems: 50 }
   );
+
+  const channel = useQuery(api.teamChat.getChannel, { id: channelId });
+  const isActuallySelfDM = isSelfDM || channel?.name?.startsWith("dm_self_");
 
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -90,13 +92,13 @@ export function UnifiedMessageList({ channelId, isSelfDM }: MessageListProps) {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto flex flex-col-reverse scrollbar-thin scrollbar-thumb-white/10">
+    <div className="flex-1 overflow-y-auto flex flex-col-reverse scrollbar-none">
       <div ref={bottomRef} />
       {messages?.map((message, i) => {
-        const prevMessage = messages[i + 1]; // Paginação desc: próximo é anterior cronológico
+        const prevMessage = messages[i + 1]; 
         const isCompact = prevMessage && 
                           prevMessage.userId === message.userId && 
-                          message.createdAt - prevMessage.createdAt < 300000; // 5 minutos
+                          message.createdAt - prevMessage.createdAt < 300000;
 
         const showDivider = !prevMessage || 
                             startOfDay(message.createdAt).getTime() !== startOfDay(prevMessage.createdAt).getTime();
@@ -112,7 +114,7 @@ export function UnifiedMessageList({ channelId, isSelfDM }: MessageListProps) {
         );
       })}
       
-      {messages?.length === 0 && isSelfDM && (
+      {messages?.length === 0 && isActuallySelfDM && (
         <SlackDirectWelcome />
       )}
 

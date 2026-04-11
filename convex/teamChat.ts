@@ -189,12 +189,17 @@ export const sendMessage = mutation({
     const team = await ctx.db.get(channel.teamId);
     if (!team || team.organizationId !== orgId) throw new Error("Unauthorized");
 
+    // Lógica simples para extrair menções (@userId ou @name)
+    // No Slack real, isso seria um objeto rico vindo do editor, mas aqui simulamos:
+    const mentions = args.body.match(/@\[([^\]]+)\]/g)?.map(m => m.slice(2, -1)) || [];
+
     const messageId = await ctx.db.insert("channelMessages", {
       channelId: args.channelId,
       userId,
       body: args.body,
       type: args.type || "text",
       parentId: args.parentId,
+      mentions,
       createdAt: Date.now(),
     });
 
@@ -207,7 +212,125 @@ export const sendMessage = mutation({
       }
     }
 
+    // Atualiza status de leitura para o autor
+    await ctx.db
+      .query("readReceipts")
+      .withIndex("by_channel_and_user", (q) => q.eq("channelId", args.channelId).eq("userId", userId))
+      .unique()
+      .then(async (receipt) => {
+        if (receipt) {
+          await ctx.db.patch(receipt._id, { lastReadMessageId: messageId, updatedAt: Date.now() });
+        } else {
+          await ctx.db.insert("readReceipts", { channelId: args.channelId, userId, lastReadMessageId: messageId, updatedAt: Date.now() });
+        }
+      });
+
+    // Gerar notificações para menções (evitar notificar a si mesmo)
+    for (const mentionedId of mentions) {
+      if (mentionedId !== userId) {
+        await ctx.db.insert("notifications", {
+          userId: mentionedId,
+          issuerId: userId,
+          type: "mention",
+          targetId: messageId,
+          channelId: args.channelId,
+          isRead: false,
+          createdAt: Date.now(),
+        });
+      }
+    }
+
     return messageId;
+  },
+});
+
+/**
+ * Retorna a contagem de notificações não lidas.
+ */
+export const getUnreadNotificationsCount = query({
+  handler: async (ctx) => {
+    const userId = await getUserId(ctx);
+    if (!userId) return 0;
+    const notifications = await ctx.db
+      .query("notifications")
+      .withIndex("by_user_read", (q) => q.eq("userId", userId).eq("isRead", false))
+      .collect();
+    return notifications.length;
+  },
+});
+
+/**
+ * Marca todas as notificações do usuário como lidas.
+ */
+export const markAllNotificationsRead = mutation({
+  handler: async (ctx) => {
+    const userId = await getUserId(ctx);
+    const unread = await ctx.db
+      .query("notifications")
+      .withIndex("by_user_read", (q) => q.eq("userId", userId).eq("isRead", false))
+      .collect();
+    
+    for (const notification of unread) {
+      await ctx.db.patch(notification._id, { isRead: true });
+    }
+  },
+});
+
+/**
+ * Lista notificações não lidas para o usuário atual.
+ */
+export const listNotifications = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, { limit = 20 }) => {
+    const userId = await getUserId(ctx);
+    return await ctx.db
+      .query("notifications")
+      .withIndex("by_user_read", (q) => q.eq("userId", userId).eq("isRead", false))
+      .order("desc")
+      .take(limit);
+  },
+});
+
+/**
+ * Marca notificações como lidas.
+ */
+export const markNotificationsRead = mutation({
+  args: { ids: v.array(v.id("notifications")) },
+  handler: async (ctx, { ids }) => {
+    const userId = await getUserId(ctx);
+    for (const id of ids) {
+      const notification = await ctx.db.get(id);
+      if (notification && notification.userId === userId) {
+        await ctx.db.patch(id, { isRead: true });
+      }
+    }
+  },
+});
+
+/**
+ * Busca mensagens por texto no canal com metadados de perfil.
+ */
+export const searchMessages = query({
+  args: { channelId: v.id("channels"), query: v.string() },
+  handler: async (ctx, args) => {
+    if (args.query.length < 2) return [];
+
+    const results = await ctx.db
+      .query("channelMessages")
+      .withSearchIndex("search_body", (q) => 
+        q.search("body", args.query).eq("channelId", args.channelId)
+      )
+      .take(10);
+
+    return await Promise.all(
+      results.map(async (msg) => {
+        const profile = await ctx.db
+          .query("users")
+          .withIndex("by_userId", (q) => q.eq("userId", msg.userId))
+          .unique();
+        return { ...msg, profile: profile || { name: "User" } };
+      })
+    );
   },
 });
 
@@ -343,6 +466,7 @@ export const updatePresence = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await getUserId(ctx);
+
     const existing = await ctx.db
       .query("presence")
       .withIndex("by_team_and_user", (q) => q.eq("teamId", args.teamId).eq("userId", userId))
@@ -356,10 +480,30 @@ export const updatePresence = mutation({
   },
 });
 
+/**
+ * Lista a presença de todos os membros de uma equipe com dados de perfil.
+ */
 export const listPresence = query({
   args: { teamId: v.id("teams") },
   handler: async (ctx, { teamId }) => {
-    return await ctx.db.query("presence").withIndex("by_team", (q) => q.eq("teamId", teamId)).collect();
+    const presence = await ctx.db
+      .query("presence")
+      .withIndex("by_team", (q) => q.eq("teamId", teamId))
+      .collect();
+
+    return await Promise.all(
+      presence.map(async (p) => {
+        const user = await ctx.db
+          .query("users")
+          .withIndex("by_userId", (q) => q.eq("userId", p.userId))
+          .unique();
+        return {
+          ...p,
+          name: user?.name || "User",
+          pictureUrl: user?.pictureUrl,
+        };
+      })
+    );
   },
 });
 

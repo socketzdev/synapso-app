@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { Id } from "../../../../convex/_generated/dataModel";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 
 interface ChatContextType {
@@ -27,12 +27,23 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   // Auto-select first team if none selected
   const teams = useQuery(api.teams.listAll);
   const me = useQuery(api.teamChat.getMe);
+  const createTeam = useMutation(api.teams.create);
   
   useEffect(() => {
+    // If no teams exist and user info is loaded, create a default team
+    if (me && teams !== undefined && teams.length === 0) {
+      createTeam({
+        name: "Synapso Team",
+        description: "Your first workspace",
+        icon: "Hash",
+        color: "bg-primary"
+      });
+    }
+
     if (!teamId && teams && teams.length > 0) {
       setTeamId(teams[0]._id as Id<"teams">);
     }
-  }, [teams, teamId]);
+  }, [teams, teamId, me, createTeam]);
 
   const closeThread = () => setSelectedThreadId(null);
 

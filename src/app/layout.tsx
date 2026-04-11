@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import "@radix-ui/themes/styles.css";
+import "@workos-inc/widgets/styles.css";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/convex-client-provider";
 import { TRPCReactProvider } from "@/trpc/client";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ShortcutsProvider } from "@/components/ShortcutsProvider";
+import { ImageProtector } from "@/components/image-protector";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -46,6 +49,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <ImageProtector />
           <ConvexClientProvider>
             <TRPCReactProvider>
               <NuqsAdapter>
