@@ -202,6 +202,9 @@ export const create = mutation({
       updatedAt: now,
     });
 
+    // Gera embedding para o cérebro da equipe
+    await ctx.scheduler.runAfter(0, internal.embeddings.generateTaskEmbedding, { taskId });
+
     if (args.assigneeIds?.length) {
       await triggerAssignedAgents(
         ctx,
@@ -283,6 +286,9 @@ export const update = mutation({
       dueDate: args.dueDate,
       updatedAt: Date.now(),
     });
+
+    // Atualiza embedding no cérebro da equipe
+    await ctx.scheduler.runAfter(0, internal.embeddings.generateTaskEmbedding, { taskId: args.id });
 
     const previousAssigneeIds = task.assigneeIds ?? [];
     const newAssigneeIds = args.assigneeIds ?? [];

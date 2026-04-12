@@ -74,6 +74,7 @@ export default defineSchema({
     organizationId: v.string(),
     createdAt: v.number(),
     updatedAt: v.number(),
+    embedding: v.optional(v.array(v.number())),
   })
     .index("by_organizationId_and_listId", ["organizationId", "listId"])
     .index("by_list_status_and_sort", ["listId", "status", "sortOrder"])
@@ -85,6 +86,11 @@ export default defineSchema({
     ])
     .index("by_list_priority_sort", ["listId", "priority", "sortOrder"])
     .index("by_list_dueDate_sort", ["listId", "dueDate", "sortOrder"])
+    .vectorIndex("by_embedding", {
+      vectorField: "embedding",
+      dimensions: 768,
+      filterFields: ["organizationId"],
+    })
     .searchIndex("search_by_title", {
       searchField: "title",
       filterFields: ["organizationId", "listId"],
@@ -194,6 +200,7 @@ export default defineSchema({
     name: v.string(),
     description: v.optional(v.string()),
     type: v.union(v.literal("public"), v.literal("private")),
+    isFavorite: v.optional(v.boolean()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -210,10 +217,15 @@ export default defineSchema({
     mentions: v.optional(v.array(v.string())), // IDs de usuários mencionados
     editedAt: v.optional(v.number()),
     createdAt: v.number(),
+    embedding: v.optional(v.array(v.number())),
   })
     .index("by_channel", ["channelId"])
     .index("by_parent", ["parentId"])
     .index("by_channel_created", ["channelId", "createdAt"])
+    .vectorIndex("by_embedding", {
+      vectorField: "embedding",
+      dimensions: 768,
+    })
     .searchIndex("search_body", {
       searchField: "body",
       filterFields: ["channelId"],
@@ -256,4 +268,14 @@ export default defineSchema({
   })
     .index("by_team", ["teamId"])
     .index("by_team_and_user", ["teamId", "userId"]),
+
+  calls: defineTable({
+    channelId: v.id("channels"),
+    hostId: v.string(),
+    participants: v.array(v.string()), // IDs dos usuários na call
+    isActive: v.boolean(),
+    startedAt: v.number(),
+    endedAt: v.optional(v.number()),
+  })
+    .index("by_channel_active", ["channelId", "isActive"]),
 });

@@ -337,6 +337,17 @@ export const createOrUpdateAgent = createTool({
   },
 });
 
+export const searchKnowledgeBase = createTool({
+  description: "Search historical messages and tasks from the workspace knowledge base (RAG). Use this to answer questions about past decisions, status of old tasks, or what has been discussed in channels.",
+  args: z.object({ query: z.string().min(1).describe("The search query in natural language") }),
+  handler: async (ctx: BrainCtx, args): Promise<string> => {
+    return await ctx.runAction(internal.embeddings.searchKnowledgeBase, {
+      organizationId: ctx.organizationId,
+      query: args.query,
+    });
+  },
+});
+
 export const tools: ToolSet = {
   listSpaces,
   getSpace,
@@ -355,4 +366,5 @@ export const tools: ToolSet = {
   updateTask,
   listMembers,
   listAgents,
+  searchKnowledgeBase,
 };

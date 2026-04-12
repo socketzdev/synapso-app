@@ -19,12 +19,12 @@ export const listChannels = query({
     }
 
     // Filtrar para mostrar apenas canais públicos/privados REAIS (não DMs)
-    return await ctx.db
+    const channels = await ctx.db
       .query("channels")
       .withIndex("by_team", (q) => q.eq("teamId", teamId))
-      .filter((q) => q.not(q.gt(q.field("name"), "dm_"))) // Tenta filtrar prefixo 'dm_' de forma simples
-      .collect()
-      .then(channels => channels.filter(c => !c.name.startsWith("dm_")));
+      .collect();
+    
+    return channels.filter(c => !c.name.startsWith("dm_"));
   },
 });
 
@@ -99,6 +99,59 @@ export const createChannel = mutation({
       ...args,
       createdAt: Date.now(),
       updatedAt: Date.now(),
+    });
+  },
+});
+
+/**
+ * Exclui um canal e suas mensagens.
+ */
+export const deleteChannel = mutation({
+  args: { id: v.id("channels") },
+  handler: async (ctx, args) => {
+    const orgId = await getOrganizationId(ctx);
+    const channel = await ctx.db.get(args.id);
+
+    if (!channel) throw new Error("Channel not found");
+
+    const team = await ctx.db.get(channel.teamId);
+    if (!team || team.organizationId !== orgId) {
+      throw new Error("Unauthorized");
+    }
+
+    // Excluir todas as mensagens do canal
+    const messages = await ctx.db
+      .query("channelMessages")
+      .withIndex("by_channel", (q) => q.eq("channelId", args.id))
+      .collect();
+
+    for (const msg of messages) {
+      await ctx.db.delete(msg._id);
+    }
+
+    // Excluir o canal
+    await ctx.db.delete(args.id);
+  },
+});
+
+/**
+ * Alterna o estado de favorito de um canal.
+ */
+export const toggleFavorite = mutation({
+  args: { id: v.id("channels") },
+  handler: async (ctx, args) => {
+    const orgId = await getOrganizationId(ctx);
+    const channel = await ctx.db.get(args.id);
+
+    if (!channel) throw new Error("Channel not found");
+
+    const team = await ctx.db.get(channel.teamId);
+    if (!team || team.organizationId !== orgId) {
+      throw new Error("Unauthorized");
+    }
+
+    await ctx.db.patch(args.id, {
+      isFavorite: !channel.isFavorite,
     });
   },
 });
@@ -202,6 +255,9 @@ export const sendMessage = mutation({
       mentions,
       createdAt: Date.now(),
     });
+
+    // Gera embedding para o cérebro da equipe
+    await ctx.scheduler.runAfter(0, internal.embeddings.generateMessageEmbedding, { messageId });
 
     if (args.parentId) {
       const parent = await ctx.db.get(args.parentId);
