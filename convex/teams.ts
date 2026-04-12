@@ -41,6 +41,16 @@ export const create = mutation({
       updatedAt: Date.now(),
     });
 
+    // Cria o canal padrão "Welcome"
+    await ctx.db.insert("channels", {
+      teamId,
+      name: "welcome",
+      description: "Welcome to your new workspace!",
+      type: "public",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+
     return teamId;
   },
 });

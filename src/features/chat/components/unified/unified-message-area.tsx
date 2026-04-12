@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
+import { useTheme } from "next-themes";
 import { api } from "../../../../../convex/_generated/api";
 import { useUnifiedChat } from "../../context/chat-context";
 import { UnifiedMessageList } from "./unified-message-list";
@@ -16,19 +17,27 @@ import {
   Video, 
   Info,
   MoreVertical,
-  Activity
+  Activity,
+  MoreHorizontal,
+  PhoneCall
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Id } from "../../../../../convex/_generated/dataModel";
+import { cn } from "@/lib/utils";
+import { useSyncUp } from "@/features/syncup/context/syncup-context";
 
 export function UnifiedMessageArea() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const { activeChannelId, setActiveChannelId, teamId } = useUnifiedChat();
+  const { startCall } = useSyncUp();
   
   const channel = useQuery(api.teamChat.getChannel, activeChannelId ? { id: activeChannelId } : "skip");
   const channels = useQuery(api.teamChat.listChannels, teamId ? { teamId } : "skip");
   const presence = useQuery(api.teamChat.listPresence, teamId ? { teamId } : "skip");
   const me = useQuery(api.teamChat.getMe);
+  const toggleFavorite = useMutation(api.teamChat.toggleFavorite);
 
   // Auto-select general channel if none active
   useEffect(() => {
@@ -40,11 +49,14 @@ export function UnifiedMessageArea() {
 
   if (!activeChannelId) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-zinc-950/20 text-center p-8 backdrop-blur-sm">
+      <div className={cn(
+        "flex-1 flex flex-col items-center justify-center text-center p-8 backdrop-blur-sm transition-colors duration-200",
+        isDark ? "bg-[#0A0A0A]/20" : "bg-white/20"
+      )}>
          <div className="size-20 rounded-3xl bg-primary/10 flex items-center justify-center mb-6 border border-primary/20 shadow-[0_0_30px_rgba(var(--primary),0.1)]">
             <MessageSquare className="size-10 text-primary" />
          </div>
-         <h2 className="text-2xl font-black mb-2 text-foreground tracking-tight">Select a conversation</h2>
+         <h2 className="text-2xl font-semibold mb-2 text-foreground tracking-tight">Select a conversation</h2>
          <p className="text-muted-foreground max-w-sm text-sm font-medium">
            Choose a channel or team member from the sidebar to start collaborating.
          </p>
@@ -71,25 +83,71 @@ export function UnifiedMessageArea() {
     });
   }
 
+  const handleToggleFavorite = async () => {
+    try {
+      await toggleFavorite({ id: channel._id });
+    } catch (error) {
+      console.error("Failed to toggle favorite:", error);
+    }
+  };
+
+  const isSelfDM = channel.name.startsWith("dm_self_");
+  const displayName = isSelfDM ? `${me?.name} (You)` : channel.name;
+
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-zinc-950/20 relative overflow-hidden">
+    <div className={cn(
+      "flex-1 flex flex-col min-w-0 relative overflow-hidden transition-colors duration-200",
+      isDark ? "bg-[#0A0A0A]" : "bg-white"
+    )}>
       {/* Header Area */}
-      <header className="h-14 px-4 flex items-center justify-between border-b border-white/5 bg-zinc-950/40 backdrop-blur-md z-10 shrink-0">
+      <header className={cn(
+        "h-14 px-4 flex items-center justify-between border-b backdrop-blur-md z-10 shrink-0 transition-colors duration-200",
+        isDark ? "border-white/5 bg-[#0A0A0A]/40" : "border-black/5 bg-white/40"
+      )}>
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20 shadow-lg">
-             <Hash className="size-4 text-primary" />
-          </div>
-          <div className="flex flex-col min-w-0">
-             <div className="flex items-center gap-2">
-                <h2 className="font-black text-sm text-foreground truncate">{channel.name}</h2>
-                <Button variant="ghost" size="icon" className="size-4 text-muted-foreground hover:text-primary transition-colors">
-                   <Star className="size-3" />
-                </Button>
-             </div>
-             <p className="text-[10px] text-muted-foreground font-mono truncate uppercase flex items-center gap-1.5">
-                <Activity className="size-2.5 text-green-500" />
-                Active Channel
-             </p>
+          {isSelfDM ? (
+            <div className="relative">
+              <Avatar className={cn(
+                "size-9 rounded-full border transition-colors",
+                isDark ? "border-white/10" : "border-black/10"
+              )}>
+                <AvatarImage src={me?.pictureUrl} />
+                <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+                  {displayName.slice(0, 1).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full border-2 border-zinc-950" />
+            </div>
+          ) : (
+            <div className="flex items-center justify-center size-8">
+              <Hash className={cn("size-5", isDark ? "text-[#EEEEEE]/50" : "text-zinc-500")} />
+            </div>
+          )}
+          
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 className={cn(
+              "font-semibold text-base truncate transition-colors",
+              isDark ? "text-foreground" : "text-zinc-900"
+            )}>{displayName}</h2>
+            <div className="flex items-center gap-0.5 ml-1">
+              <Button variant="ghost" size="icon" className={cn(
+                "size-7 transition-colors",
+                isDark ? "text-muted-foreground hover:text-foreground" : "text-zinc-500 hover:text-zinc-900"
+              )}>
+                <MoreHorizontal className="size-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={handleToggleFavorite}
+                className={cn(
+                  "size-7 transition-colors",
+                  channel.isFavorite ? "text-yellow-500 hover:text-yellow-600" : (isDark ? "text-muted-foreground hover:text-foreground" : "text-zinc-500 hover:text-zinc-900")
+                )}
+              >
+                <Star className={cn("size-4", channel.isFavorite && "fill-current")} />
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -97,36 +155,65 @@ export function UnifiedMessageArea() {
            {displayUsers.length > 0 && (
              <div className="flex -space-x-1 items-center mr-4">
                 {displayUsers.slice(0, 5).map((p: any) => (
-                   <Avatar key={p._id} className="size-7 border-2 border-zinc-900 rounded-full shadow-xl ring-1 ring-white/5 bg-zinc-800">
+                   <Avatar key={p._id} className={cn(
+                     "size-7 border-2 rounded-full shadow-xl ring-1 transition-colors",
+                     isDark ? "border-zinc-900 ring-white/5 bg-zinc-800" : "border-white ring-black/5 bg-zinc-100"
+                   )}>
                       <AvatarImage src={p.pictureUrl} className="object-cover" />
-                      <AvatarFallback className="text-[10px] bg-primary/20 text-primary font-bold flex items-center justify-center">
+                      <AvatarFallback className="text-[10px] bg-primary/20 text-primary font-medium flex items-center justify-center">
                         {(p.name || p.userId).slice(0, 1).toUpperCase()}
                       </AvatarFallback>
                    </Avatar>
                 ))}
                 {displayUsers.length > 5 && (
-                  <div className="size-7 rounded-full bg-primary/10 border-2 border-zinc-900 flex items-center justify-center text-[10px] text-primary font-black shadow-lg z-10">
+                  <div className={cn(
+                    "size-7 rounded-full bg-primary/10 border-2 flex items-center justify-center text-[10px] text-primary font-semibold shadow-lg z-10 transition-colors",
+                    isDark ? "border-zinc-900" : "border-white"
+                  )}>
                      +{displayUsers.length - 5}
                   </div>
                 )}
              </div>
            )}
 
-           <div className="h-6 w-[1px] bg-white/5 mx-2" />
+           <div className={cn(
+             "h-6 w-[1px] mx-2 transition-colors",
+             isDark ? "bg-white/5" : "bg-black/5"
+           )} />
 
-           <Button variant="ghost" size="icon" className="size-8 rounded-lg hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all">
-             <Phone className="size-4" />
+           <Button 
+             variant="ghost" 
+             size="icon" 
+             className={cn(
+               "size-8 rounded-lg transition-all",
+               isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+             )}
+             onClick={() => activeChannelId && startCall(activeChannelId)}
+           >
+             <PhoneCall className="size-4" />
            </Button>
-           <Button variant="ghost" size="icon" className="size-8 rounded-lg hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all">
+           <Button variant="ghost" size="icon" className={cn(
+             "size-8 rounded-lg transition-all",
+             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+           )}>
              <Video className="size-4" />
            </Button>
-           <Button variant="ghost" size="icon" className="size-8 rounded-lg hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all">
+           <Button variant="ghost" size="icon" className={cn(
+             "size-8 rounded-lg transition-all",
+             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+           )}>
              <Search className="size-4" />
            </Button>
-           <Button variant="ghost" size="icon" className="size-8 rounded-lg hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all">
+           <Button variant="ghost" size="icon" className={cn(
+             "size-8 rounded-lg transition-all",
+             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+           )}>
              <Info className="size-4" />
            </Button>
-           <Button variant="ghost" size="icon" className="size-8 rounded-lg hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all">
+           <Button variant="ghost" size="icon" className={cn(
+             "size-8 rounded-lg transition-all",
+             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+           )}>
              <MoreVertical className="size-4" />
            </Button>
         </div>

@@ -6,20 +6,6 @@ import { useQuery } from "convex/react";
 import { api } from "../../../../../convex/_generated/api";
 import { MessageList } from "./message-list";
 import { ChatInput } from "./chat-input";
-import { 
-  Hash, 
-  Lock, 
-  Info, 
-  UserPlus, 
-  Search,
-  Bell
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useChat } from "./team-chat-layout";
-
-interface MessageAreaProps {
-  channelId: Id<"channels">;
-}
 
 import { useState, useRef, useEffect } from "react";
 import { 

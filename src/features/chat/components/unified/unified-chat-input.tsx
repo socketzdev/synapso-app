@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { useMutation } from "convex/react";
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
 import { useUnifiedChat } from "../../context/chat-context";
@@ -25,7 +24,8 @@ import {
   MessageSquare,
   Type
 } from "lucide-react";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
+import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -51,6 +51,8 @@ interface ChatInputProps {
 }
 
 export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInputProps) {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const { teamId } = useUnifiedChat();
   const me = useQuery(api.teamChat.getMe);
   const channel = useQuery(api.teamChat.getChannel, { id: channelId });
@@ -260,13 +262,22 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
 
   return (
     <div className="p-4 pt-0">
-      <div className="relative group/input bg-zinc-900/50 border border-white/10 rounded-xl focus-within:border-primary/50 transition-all shadow-2xl overflow-hidden">
+      <div className={cn(
+        "relative group/input border rounded-xl focus-within:border-primary/50 transition-all shadow-2xl overflow-hidden",
+        isDark ? "bg-zinc-900/50 border-white/10" : "bg-zinc-100 border-black/10"
+      )}>
         
         {/* Suggestion Popover */}
         {showSuggestions && currentItems.length > 0 && (
-          <div className="absolute bottom-full left-4 bg-zinc-950 border border-white/10 rounded-lg shadow-2xl min-w-[200px] mb-2 overflow-hidden z-50 animate-in slide-in-from-bottom-2">
-            <div className="px-3 py-1.5 border-b border-white/5 bg-white/5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className={cn(
+            "absolute bottom-full left-4 border rounded-lg shadow-2xl min-w-[200px] mb-2 overflow-hidden z-50 animate-in slide-in-from-bottom-2",
+            isDark ? "bg-zinc-950 border-white/10" : "bg-white border-black/10 text-zinc-900"
+          )}>
+            <div className={cn(
+              "px-3 py-1.5 border-b",
+              isDark ? "border-white/5 bg-white/5" : "border-black/5 bg-black/5"
+            )}>
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 {suggestionType === "member" ? "Membros" : suggestionType === "channel" ? "Canais" : "Comandos"}
               </span>
             </div>
@@ -275,7 +286,9 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
                 key={item._id || item.id}
                 className={cn(
                   "px-3 py-2 text-sm cursor-pointer flex items-center justify-between transition-colors",
-                  idx === selectedIndex ? "bg-primary/20 text-primary" : "hover:bg-white/5 text-muted-foreground"
+                  idx === selectedIndex 
+                    ? (isDark ? "bg-primary/20 text-primary" : "bg-primary/10 text-primary") 
+                    : (isDark ? "hover:bg-white/5 text-muted-foreground" : "hover:bg-black/5 text-zinc-600")
                 )}
                 onClick={() => applySuggestion(item)}
               >
@@ -303,7 +316,10 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
           onChange={handleTextChange}
           onKeyDown={handleKeyDown}
           placeholder={placeholder || `Write to ${targetName}, press 'space' for AI, '/' for commands`}
-          className="min-h-[44px] w-full resize-none bg-transparent px-4 py-3 text-sm focus-visible:ring-0 focus-visible:ring-offset-0 border-none scrollbar-none placeholder:text-muted-foreground/40"
+          className={cn(
+            "min-h-[44px] w-full resize-none bg-transparent px-4 py-3 text-sm focus-visible:ring-0 focus-visible:ring-offset-0 border-none scrollbar-none transition-colors",
+            isDark ? "text-white placeholder:text-muted-foreground/40" : "text-zinc-900 placeholder:text-zinc-400"
+          )}
           rows={1}
           onInput={(e) => {
             const target = e.target as HTMLTextAreaElement;
@@ -312,17 +328,29 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
           }}
         />
 
-        <div className="flex items-center justify-between px-3 py-2 border-t border-white/5 bg-black/20">
+        <div className={cn(
+          "flex items-center justify-between px-3 py-2 border-t transition-colors",
+          isDark ? "border-white/5 bg-black/20" : "border-black/5 bg-zinc-50"
+        )}>
           <div className="flex items-center gap-0">
             {/* Plus Button with Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div className="flex items-center justify-center size-7 rounded-full bg-white/5 hover:bg-white/10 cursor-pointer mr-2 transition-colors">
+                <div className={cn(
+                  "flex items-center justify-center size-7 rounded-full cursor-pointer mr-2 transition-colors",
+                  isDark ? "bg-white/5 hover:bg-white/10" : "bg-black/5 hover:bg-black/10"
+                )}>
                   <Plus className="size-4 text-muted-foreground" />
                 </div>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" side="top" className="w-56 bg-zinc-950 border-white/10 shadow-2xl animate-in fade-in zoom-in-95 duration-100">
-                <DropdownMenuLabel className="text-[10px] uppercase font-bold text-muted-foreground/50 tracking-widest px-3 py-2">
+              <DropdownMenuContent align="start" side="top" className={cn(
+                "w-56 border shadow-2xl animate-in fade-in zoom-in-95 duration-100",
+                isDark ? "bg-zinc-950 border-white/10 text-[#EEEEEE]" : "bg-white border-black/10 text-zinc-900"
+              )}>
+                <DropdownMenuLabel className={cn(
+                  "text-[10px] uppercase tracking-widest px-3 py-2 transition-colors",
+                  isDark ? "font-semibold text-muted-foreground/50" : "font-medium text-zinc-400"
+                )}>
                   Add to message
                 </DropdownMenuLabel>
                 <DropdownMenuItem className="gap-2 px-3 py-2 cursor-pointer focus:bg-white/5" onClick={() => fileInputRef.current?.click()}>
@@ -339,7 +367,7 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
                     <span className="text-[10px] text-muted-foreground">Video or audio message</span>
                   </div>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-white/5" />
+                <DropdownMenuSeparator className={isDark ? "bg-white/5" : "bg-black/5"} />
                 <DropdownMenuItem className="gap-2 px-3 py-2 cursor-pointer focus:bg-white/5">
                   <BrainCircuit className="size-4 text-purple-400" />
                   <div className="flex flex-col">
@@ -367,16 +395,28 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
             />
 
             {/* Ícones da Esquerda */}
-            <Button variant="ghost" size="icon" className="size-7 text-indigo-400 hover:text-indigo-300 hover:bg-white/5">
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-indigo-400 hover:text-indigo-300 hover:bg-white/5" : "text-indigo-600 hover:text-indigo-700 hover:bg-black/5"
+            )}>
               <BrainCircuit className="size-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground hover:bg-white/5" onClick={() => insertFormatting("**", "**")}>
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-muted-foreground hover:text-foreground hover:bg-white/5" : "text-zinc-500 hover:text-zinc-900 hover:bg-black/5"
+            )} onClick={() => insertFormatting("**", "**")}>
               <Type className="size-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground hover:bg-white/5" onClick={() => insertFormatting("[", "](url)")}>
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-muted-foreground hover:text-foreground hover:bg-white/5" : "text-zinc-500 hover:text-zinc-900 hover:bg-black/5"
+            )} onClick={() => insertFormatting("[", "](url)")}>
               <AtSign className="size-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground hover:bg-white/5">
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-muted-foreground hover:text-foreground hover:bg-white/5" : "text-zinc-500 hover:text-zinc-900 hover:bg-black/5"
+            )}>
               <MessageSquare className="size-4" />
             </Button>
             
@@ -387,9 +427,15 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
                   <Smile className="size-4" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent side="top" align="start" className="w-[280px] p-0 bg-zinc-950 border-white/10 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-                <div className="p-3 border-b border-white/5 bg-white/5 flex justify-between items-center">
-                   <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground">Pick an emoji</span>
+              <PopoverContent side="top" align="start" className={cn(
+                "w-[280px] p-0 border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-100",
+                isDark ? "bg-zinc-950 border-white/10 text-[#EEEEEE]" : "bg-white border-black/10 text-zinc-900"
+              )}>
+                <div className={cn(
+                  "p-3 border-b flex justify-between items-center transition-colors",
+                  isDark ? "border-white/5 bg-white/5" : "border-black/5 bg-black/5"
+                )}>
+                   <span className="text-[10px] uppercase font-medium tracking-widest text-muted-foreground">Pick an emoji</span>
                 </div>
                 <div className="grid grid-cols-7 gap-1 p-2 max-h-[250px] overflow-y-auto scrollbar-none">
                   {["😊", "😂", "🥰", "😎", "🤔", "🙄", "🤨", "😐", "😑", "😶", "😏", "😒", "🤤", "😴", "😷", "🤒", "🤕", "🤑", "🤠", "😈", "👿", "👹", "👺", "🤡", "💩", "👻", "💀", "👽", "👾", "🤖", "🎃", "😺", "😸", "😹", "😻", "😼", "😽", "🙀", "😿", "😾"].map(emoji => (
@@ -407,22 +453,37 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
 
             <div className="w-px h-4 bg-white/10 mx-2" />
 
-            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground hover:bg-white/5">
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-muted-foreground hover:text-foreground hover:bg-white/5" : "text-zinc-500 hover:text-zinc-900 hover:bg-black/5"
+            )}>
               <Camera className="size-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground hover:bg-white/5">
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-muted-foreground hover:text-foreground hover:bg-white/5" : "text-zinc-500 hover:text-zinc-900 hover:bg-black/5"
+            )}>
               <Mic className="size-4" />
             </Button>
 
-            <div className="w-px h-4 bg-white/10 mx-2" />
+            <div className={cn("w-px h-4 mx-2 transition-colors", isDark ? "bg-white/10" : "bg-black/10")} />
 
-            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground hover:bg-white/5">
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-muted-foreground hover:text-foreground hover:bg-white/5" : "text-zinc-500 hover:text-zinc-900 hover:bg-black/5"
+            )}>
               <CheckSquare className="size-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground hover:bg-white/5">
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-muted-foreground hover:text-foreground hover:bg-white/5" : "text-zinc-500 hover:text-zinc-900 hover:bg-black/5"
+            )}>
               <Layout className="size-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground hover:bg-white/5">
+            <Button variant="ghost" size="icon" className={cn(
+              "size-7 transition-colors",
+              isDark ? "text-muted-foreground hover:text-foreground hover:bg-white/5" : "text-zinc-500 hover:text-zinc-900 hover:bg-black/5"
+            )}>
               <Zap className="size-4" />
             </Button>
           </div>
@@ -430,8 +491,9 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
           <div className="flex items-center group/send">
             <button 
                 className={cn(
-                  "flex items-center justify-center size-8 rounded-l-md transition-all bg-transparent border-r border-white/10",
-                  !message.trim() ? "text-muted-foreground/30" : "text-muted-foreground hover:text-foreground"
+                  "flex items-center justify-center size-8 rounded-l-md transition-all bg-transparent border-r",
+                  !message.trim() ? "text-muted-foreground/30" : (isDark ? "text-muted-foreground hover:text-white" : "text-zinc-500 hover:text-zinc-900"),
+                  isDark ? "border-white/10" : "border-black/10"
                 )}
                 disabled={!message.trim()}
                 onClick={() => handleSubmit()}
@@ -441,7 +503,7 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
             <button 
                 className={cn(
                   "flex items-center justify-center size-8 w-5 rounded-r-md transition-all bg-transparent",
-                  !message.trim() ? "text-muted-foreground/30" : "text-muted-foreground hover:text-foreground"
+                  !message.trim() ? "text-muted-foreground/30" : (isDark ? "text-muted-foreground hover:text-white" : "text-zinc-500 hover:text-zinc-900")
                 )}
                 disabled={!message.trim()}
             >

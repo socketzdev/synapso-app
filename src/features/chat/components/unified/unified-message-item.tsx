@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useUnifiedChat } from "../../context/chat-context";
 import { format } from "date-fns";
+import { useTheme } from "next-themes";
 
 interface MessageItemProps {
   message: Doc<"channelMessages"> & {
@@ -27,6 +28,8 @@ interface MessageItemProps {
 }
 
 export function UnifiedMessageItem({ message, isCompact = false }: MessageItemProps) {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const { setSelectedThreadId } = useUnifiedChat();
   const toggleReaction = useMutation(api.teamChat.toggleReaction);
   const reactions = useQuery(api.teamChat.getReactions, { messageId: message._id });
@@ -113,9 +116,9 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
             <div className="size-4 rounded bg-white/10 flex items-center justify-center">
                <span className="text-[10px]">{icon}</span>
             </div>
-            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{type}</span>
+            <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-widest">{type}</span>
          </div>
-         <h4 className="text-xs font-bold text-foreground mb-1 mt-1 truncate">{title}</h4>
+         <h4 className="text-xs font-medium text-foreground mb-1 mt-1 truncate">{title}</h4>
          <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-2 mb-3">
             {description}
          </p>
@@ -124,7 +127,7 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
                {isGiphy ? "GIPHY_PREVIEW" : "PREVIEW_PLACEHOLDER"}
             </div>
             <div className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[1px]">
-               <span className="text-[11px] font-bold px-3 py-1.5 bg-white/10 rounded-full border border-white/20">Abrir {type}</span>
+               <span className="text-[11px] font-medium px-3 py-1.5 bg-white/10 rounded-full border border-white/20">Abrir {type}</span>
             </div>
          </div>
          <div className="mt-3 text-[10px] text-primary hover:underline cursor-pointer truncate font-mono opacity-60">{url}</div>
@@ -134,13 +137,17 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
 
   return (
     <div className={cn(
-      "group flex items-start gap-4 px-4 py-1 hover:bg-white/[0.02] transition-colors relative",
+      "group flex items-start gap-4 px-4 py-1 transition-colors relative",
+      isDark ? "hover:bg-white/[0.02]" : "hover:bg-black/[0.02]",
       !isCompact && "mt-2 pt-2"
     )}>
       {!isCompact && (
-        <Avatar className="size-9 border border-white/10 rounded-lg shrink-0 shadow-md">
+        <Avatar className={cn(
+          "size-9 border rounded-lg shrink-0 shadow-md transition-colors",
+          isDark ? "border-white/10" : "border-black/10"
+        )}>
           <AvatarImage src={message.profile?.pictureUrl || message.user?.image} className="object-cover" />
-          <AvatarFallback className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-400 text-xs font-bold font-mono">
+          <AvatarFallback className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-400 text-xs font-medium font-mono">
             {(message.profile?.name || message.user?.name || "U").slice(0, 1).toUpperCase()}
           </AvatarFallback>
         </Avatar>
@@ -155,12 +162,15 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
       <div className="flex-1 min-w-0 space-y-1">
         {!isCompact && (
           <div className="flex items-center gap-2">
-            <span className="font-black text-[13px] hover:underline cursor-pointer text-foreground leading-none tracking-tight">
+            <span className={cn(
+              "font-medium text-[13px] hover:underline cursor-pointer leading-none tracking-tight transition-colors",
+              isDark ? "text-foreground" : "text-zinc-900"
+            )}>
               {message.profile?.name || message.user?.name || "Member"}
             </span>
             <span className="text-[10px] text-muted-foreground font-mono mt-0.5">{format(message.createdAt, "HH:mm")}</span>
             {message.type === "ai" && (
-              <span className="bg-primary/10 text-primary text-[8px] px-1.5 py-0.5 rounded font-black uppercase tracking-widest border border-primary/20">AI</span>
+              <span className="bg-primary/10 text-primary text-[8px] px-1.5 py-0.5 rounded font-medium uppercase tracking-widest border border-primary/20">AI</span>
             )}
             {message.editedAt && (
               <span className="text-[9px] text-muted-foreground italic">(editado)</span>
@@ -186,7 +196,10 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
             </div>
           </div>
         ) : (
-          <div className="text-sm leading-relaxed text-foreground/90 markdown-content">
+          <div className={cn(
+            "text-sm leading-relaxed markdown-content transition-colors",
+            isDark ? "text-foreground/90" : "text-zinc-800"
+          )}>
             <MessageResponse>{message.body}</MessageResponse>
             {isCompact && message.editedAt && (
                <span className="text-[9px] text-muted-foreground italic ml-2">(editado)</span>
@@ -207,7 +220,7 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
                 )}
               >
                 <span>{emoji}</span>
-                <span className="font-bold text-muted-foreground">{count}</span>
+                <span className="font-medium text-muted-foreground">{count}</span>
               </button>
             ))}
           </div>
@@ -219,7 +232,7 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
             onClick={() => setSelectedThreadId(message._id)}
             className="flex items-center gap-2 mt-2 px-2 py-1 rounded bg-primary/5 hover:bg-primary/10 border border-primary/20 transition-all group/thread"
           >
-            <span className="text-xs font-bold text-primary group-hover/thread:underline">
+            <span className="text-xs font-medium text-primary group-hover/thread:underline">
               {message.threadCount} {message.threadCount === 1 ? "resposta" : "respostas"}
             </span>
           </button>
@@ -228,7 +241,10 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
 
       {/* Floating Actions */}
       {!isEditing && (
-        <div className="absolute -top-3 right-4 opacity-0 group-hover:opacity-100 transition-all flex items-center bg-zinc-900 border border-white/10 rounded-lg shadow-xl p-0.5 z-20">
+        <div className={cn(
+          "absolute -top-3 right-4 opacity-0 group-hover:opacity-100 transition-all flex items-center border rounded-lg shadow-xl p-0.5 z-20",
+          isDark ? "bg-zinc-900 border-white/10" : "bg-white border-black/10"
+        )}>
           <Button variant="ghost" size="icon" className="size-8" onClick={() => handleReaction("👍")}>
             <Smile className="size-4" />
           </Button>
