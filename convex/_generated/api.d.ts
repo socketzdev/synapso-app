@@ -11,6 +11,7 @@
 import type * as agentsCreation from "../agentsCreation.js";
 import type * as auth from "../auth.js";
 import type * as brain from "../brain.js";
+import type * as calendar from "../calendar.js";
 import type * as channels from "../channels.js";
 import type * as chat from "../chat.js";
 import type * as cronJobs from "../cronJobs.js";
@@ -18,6 +19,7 @@ import type * as debug from "../debug.js";
 import type * as embeddings from "../embeddings.js";
 import type * as lib_ai from "../lib/ai.js";
 import type * as lib_constants from "../lib/constants.js";
+import type * as lib_profiles from "../lib/profiles.js";
 import type * as lib_prompts from "../lib/prompts.js";
 import type * as lib_utils from "../lib/utils.js";
 import type * as lists from "../lists.js";
@@ -25,6 +27,7 @@ import type * as messages from "../messages.js";
 import type * as nodeAction from "../nodeAction.js";
 import type * as onboarding from "../onboarding.js";
 import type * as presence from "../presence.js";
+import type * as slack from "../slack.js";
 import type * as spaces from "../spaces.js";
 import type * as syncup from "../syncup.js";
 import type * as tasks from "../tasks.js";
@@ -44,6 +47,7 @@ declare const fullApi: ApiFromModules<{
   agentsCreation: typeof agentsCreation;
   auth: typeof auth;
   brain: typeof brain;
+  calendar: typeof calendar;
   channels: typeof channels;
   chat: typeof chat;
   cronJobs: typeof cronJobs;
@@ -51,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   embeddings: typeof embeddings;
   "lib/ai": typeof lib_ai;
   "lib/constants": typeof lib_constants;
+  "lib/profiles": typeof lib_profiles;
   "lib/prompts": typeof lib_prompts;
   "lib/utils": typeof lib_utils;
   lists: typeof lists;
@@ -58,6 +63,7 @@ declare const fullApi: ApiFromModules<{
   nodeAction: typeof nodeAction;
   onboarding: typeof onboarding;
   presence: typeof presence;
+  slack: typeof slack;
   spaces: typeof spaces;
   syncup: typeof syncup;
   tasks: typeof tasks;

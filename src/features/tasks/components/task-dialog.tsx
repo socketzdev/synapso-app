@@ -55,6 +55,7 @@ type TaskDialogProps = {
   task?: Task;
   taskId?: Id<"tasks">;
   defaultStatus?: TaskFormValues["status"];
+  initialData?: Partial<TaskFormValues>;
 };
 
 function TabButton({
@@ -126,6 +127,7 @@ export function TaskDialog({
   task,
   taskId,
   defaultStatus,
+  initialData,
 }: TaskDialogProps) {
   const trpc = useTRPC();
   const createTask = useConvexMutation(api.tasks.create);
@@ -154,14 +156,17 @@ export function TaskDialog({
   });
 
   useEffect(() => {
-    if (open)
-      form.reset(
-        getDefaultValues(
-          isEdit ? task : undefined,
-          isEdit ? undefined : defaultStatus,
-        ),
+    if (open) {
+      const baseValues = getDefaultValues(
+        isEdit ? task : undefined,
+        isEdit ? undefined : defaultStatus,
       );
-  }, [open, isEdit, task, form, defaultStatus]);
+      form.reset({
+        ...baseValues,
+        ...(!isEdit ? initialData : {}),
+      });
+    }
+  }, [open, isEdit, task, form, defaultStatus, initialData]);
 
   const assigneeIds = form.watch("assigneeIds") ?? [];
   const assignedMembers = members.filter((m) => assigneeIds.includes(m.id));
@@ -206,328 +211,190 @@ export function TaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Task" : "Create Task"}</DialogTitle>
-          <DialogDescription>
-            {isEdit
-              ? "Update the task details below."
-              : "Add a new task to this list. Fill in the details below."}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-hidden p-0 bg-zinc-950 border-zinc-800 silk-grain">
+        <div className="flex flex-col h-full">
+          <DialogHeader className="p-6 border-b border-zinc-800 bg-zinc-900/40">
+            <div className="flex items-center gap-3 mb-1">
+               <div className="size-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.4)]" />
+               <DialogTitle className="text-xl font-bold tracking-tight text-white">
+                 {isEdit ? "Refine Task" : "New Task"}
+               </DialogTitle>
+            </div>
+            <DialogDescription className="text-zinc-500 text-xs font-medium uppercase tracking-wider">
+              {isEdit ? "Update architecture and parameters" : "Initialize a new task architecture"}
+            </DialogDescription>
+          </DialogHeader>
 
-        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-          <Controller
-            name="title"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>
-                  Title <span className="text-destructive">*</span>
-                </FieldLabel>
-                <Input
-                  {...field}
-                  id={field.name}
-                  placeholder="Enter task title"
-                  autoFocus
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
-          />
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="flex-1 overflow-hidden flex flex-col">
+            <div className="flex-1 overflow-y-auto p-8">
+              <div className="grid grid-cols-12 gap-10">
+                {/* Main Content Column */}
+                <div className="col-span-12 lg:col-span-7 space-y-8">
+                  <Controller
+                    name="title"
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Task Title</label>
+                        <Input
+                          {...field}
+                          className="h-14 text-xl font-semibold bg-zinc-900/50 border-zinc-800 focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/20 transition-all placeholder:text-zinc-700"
+                          placeholder="What needs to be done?"
+                          autoFocus
+                        />
+                      </div>
+                    )}
+                  />
 
-          <Controller
-            name="description"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Description</FieldLabel>
-                <Textarea
-                  {...field}
-                  id={field.name}
-                  placeholder="Add a description..."
-                  rows={3}
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
-          />
+                  <Controller
+                    name="description"
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Documentation</label>
+                        <Textarea
+                          {...field}
+                          className="min-h-[200px] bg-zinc-900/30 border-zinc-800 focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/20 transition-all placeholder:text-zinc-700 resize-none"
+                          placeholder="Add detailed context or technical specs..."
+                        />
+                      </div>
+                    )}
+                  />
+                </div>
 
-          <Controller
-            name="status"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field className="w-full" data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Status</FieldLabel>
-                <Select
-                  value={field.value || "todo"}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger
-                    id={field.name}
-                    className="w-full"
-                    aria-invalid={fieldState.invalid}
-                  >
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {defaultStatuses.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
-          />
-
-          <div className="grid grid-cols-2 gap-4">
-            <Controller
-              name="priority"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field className="w-full" data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Priority</FieldLabel>
-                  <Select
-                    value={field.value || undefined}
-                    onValueChange={(v) => field.onChange(v as TaskPriority)}
-                  >
-                    <SelectTrigger
-                      id={field.name}
-                      className="w-full"
-                      aria-invalid={fieldState.invalid}
-                    >
-                      <SelectValue placeholder="Select priority" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {priorityOptions.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          <div className="flex items-center gap-2">
-                            <Flag className={cn("size-4", o.flagColor)} />
-                            <span>{o.label}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-
-            <Controller
-              name="assigneeIds"
-              control={form.control}
-              render={({ fieldState }) => (
-                <Field className="w-full" data-invalid={fieldState.invalid}>
-                  <FieldLabel>Assignees</FieldLabel>
-                  <Popover open={assigneesOpen} onOpenChange={setAssigneesOpen}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-between"
-                        type="button"
-                        aria-invalid={fieldState.invalid}
-                      >
-                        {totalAssigned > 0 ? (
-                          <div className="flex items-center gap-2">
-                            <div className="flex -space-x-2">
-                              {assignedMembers.slice(0, 3).map((m) => (
-                                <Avatar
-                                  key={m.id}
-                                  className="size-6 border-2 border-background"
-                                >
-                                  <AvatarImage
-                                    src={m.profilePictureUrl || undefined}
-                                  />
-                                  <AvatarFallback className="text-xs">
-                                    {getMemberInitials(m)}
-                                  </AvatarFallback>
-                                </Avatar>
-                              ))}
-                              {assignedAgents
-                                .slice(
-                                  0,
-                                  Math.max(0, 3 - assignedMembers.length),
-                                )
-                                .map((a) => (
-                                  <Avatar key={a._id} className="size-6">
-                                    <AvatarImage
-                                      src={a.avatar}
-                                      alt={`${a.name} avatar`}
-                                    />
-                                    <AvatarFallback>
-                                      {a.name.slice(0, 2).toUpperCase()}
-                                    </AvatarFallback>
-                                  </Avatar>
+                {/* Attributes Column */}
+                <div className="col-span-12 lg:col-span-5 space-y-6 bg-zinc-900/20 rounded-xl p-6 border border-zinc-800/50">
+                   <div className="space-y-4">
+                      <Controller
+                        name="status"
+                        control={form.control}
+                        render={({ field }) => (
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Status</label>
+                            <Select value={field.value || "todo"} onValueChange={field.onChange}>
+                              <SelectTrigger className="bg-zinc-900/80 border-zinc-800 h-10">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="bg-zinc-900 border-zinc-800">
+                                {defaultStatuses.map((s) => (
+                                  <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                                 ))}
-                            </div>
-                            {totalAssigned > 3 && (
-                              <span className="text-xs text-muted-foreground">
-                                +{totalAssigned - 3}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground">
-                            Select assignees
-                          </span>
-                        )}
-                        <ChevronDown className="size-4 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-80 p-0" align="start">
-                      <div className="grid grid-cols-2 border-b">
-                        <TabButton
-                          active={assigneeTab === "people"}
-                          onClick={() => setAssigneeTab("people")}
-                        >
-                          People
-                        </TabButton>
-                        <TabButton
-                          active={assigneeTab === "agents"}
-                          onClick={() => setAssigneeTab("agents")}
-                        >
-                          Agents
-                        </TabButton>
-                      </div>
-                      <div className="max-h-64 overflow-y-auto p-2">
-                        {assigneeTab === "people" ? (
-                          isLoadingMembers && !members.length ? (
-                            <p className="p-2 text-sm text-muted-foreground">
-                              Loading...
-                            </p>
-                          ) : !members.length ? (
-                            <p className="p-2 text-sm text-muted-foreground">
-                              No people.
-                            </p>
-                          ) : (
-                            <div>
-                              {members.map((m) => (
-                                <AssigneeOption
-                                  key={m.id}
-                                  selected={assigneeIds.includes(m.id)}
-                                  onClick={() => toggleAssignee(m.id)}
-                                  name={getMemberDisplayName(m)}
-                                  subtitle={m.email}
-                                  avatar={
-                                    <Avatar className="size-6">
-                                      <AvatarImage
-                                        src={m.profilePictureUrl || undefined}
-                                      />
-                                      <AvatarFallback className="text-xs">
-                                        {getMemberInitials(m)}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                  }
-                                />
-                              ))}
-                            </div>
-                          )
-                        ) : isLoadingAgents && !agents.length ? (
-                          <p className="p-2 text-sm text-muted-foreground">
-                            Loading...
-                          </p>
-                        ) : !agents.length ? (
-                          <p className="p-2 text-sm text-muted-foreground">
-                            No agents.
-                          </p>
-                        ) : (
-                          <div>
-                            {agents.map((a) => (
-                              <AssigneeOption
-                                key={a._id}
-                                selected={assigneeIds.includes(a._id)}
-                                onClick={() => toggleAssignee(a._id)}
-                                name={a.name}
-                                subtitle="Agent"
-                                avatar={
-                                  <Avatar className="size-6">
-                                    <AvatarImage
-                                      src={a.avatar}
-                                      alt={`${a.name} avatar`}
-                                    />
-                                    <AvatarFallback>
-                                      {a.name.slice(0, 2).toUpperCase()}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                }
-                              />
-                            ))}
-                            <InfiniteScroll
-                              status={agentsStatus}
-                              isLoading={isLoadingAgents}
-                              loadMore={loadMoreAgents}
-                              numItems={PER_PAGE}
-                            />
+                              </SelectContent>
+                            </Select>
                           </div>
                         )}
+                      />
+
+                      <div className="grid grid-cols-1 gap-4">
+                        <Controller
+                          name="priority"
+                          control={form.control}
+                          render={({ field }) => (
+                            <div className="space-y-2">
+                              <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Priority</label>
+                              <Select value={field.value || undefined} onValueChange={field.onChange}>
+                                <SelectTrigger className="bg-zinc-900/80 border-zinc-800 h-10">
+                                  <SelectValue placeholder="Select" />
+                                </SelectTrigger>
+                                <SelectContent className="bg-zinc-900 border-zinc-800">
+                                  {priorityOptions.map((o) => (
+                                    <SelectItem key={o.value} value={o.value}>
+                                      <div className="flex items-center gap-2">
+                                        <Flag className={cn("size-3.5", o.flagColor)} />
+                                        <span className="text-sm">{o.label}</span>
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          )}
+                        />
+
+                        <Controller
+                          name="assigneeIds"
+                          control={form.control}
+                          render={() => (
+                            <div className="space-y-2">
+                              <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Assignees</label>
+                              <Popover open={assigneesOpen} onOpenChange={setAssigneesOpen}>
+                                <PopoverTrigger asChild>
+                                  <Button variant="outline" className="w-full justify-between bg-zinc-900/80 border-zinc-800 h-10">
+                                    {totalAssigned > 0 ? (
+                                      <span className="text-sm text-zinc-300">{totalAssigned} Selected</span>
+                                    ) : (
+                                      <span className="text-zinc-500 text-sm">Select</span>
+                                    )}
+                                    <ChevronDown className="size-3.5 opacity-50" />
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-80 p-0 bg-zinc-900 border-zinc-800 shadow-2xl" align="end">
+                                  <div className="grid grid-cols-2 border-b border-zinc-800">
+                                    <TabButton active={assigneeTab === "people"} onClick={() => setAssigneeTab("people")}>People</TabButton>
+                                    <TabButton active={assigneeTab === "agents"} onClick={() => setAssigneeTab("agents")}>Agents</TabButton>
+                                  </div>
+                                  <div className="max-h-64 overflow-y-auto p-2 silk-grain">
+                                    {assigneeTab === "people" ? (
+                                       members.map((m) => (
+                                        <AssigneeOption
+                                          key={m.id}
+                                          selected={assigneeIds.includes(m.id)}
+                                          onClick={() => toggleAssignee(m.id)}
+                                          name={getMemberDisplayName(m)}
+                                          avatar={<Avatar className="size-6"><AvatarImage src={m.profilePictureUrl || undefined} /><AvatarFallback className="text-[10px]">{getMemberInitials(m)}</AvatarFallback></Avatar>}
+                                        />
+                                      ))
+                                    ) : (
+                                       agents.map((a) => (
+                                        <AssigneeOption
+                                          key={a._id}
+                                          selected={assigneeIds.includes(a._id)}
+                                          onClick={() => toggleAssignee(a._id)}
+                                          name={a.name}
+                                          avatar={<Avatar className="size-6"><AvatarImage src={a.avatar} /><AvatarFallback className="text-[10px]">{a.name.slice(0,1)}</AvatarFallback></Avatar>}
+                                        />
+                                      ))
+                                    )}
+                                  </div>
+                                </PopoverContent>
+                              </Popover>
+                            </div>
+                          )}
+                        />
                       </div>
-                    </PopoverContent>
-                  </Popover>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <Controller
-              name="startDate"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <DatePicker
-                  field={field}
-                  fieldState={fieldState}
-                  open={startDateOpen}
-                  onOpenChange={setStartDateOpen}
-                  label="Start Date"
-                  placeholder="Pick start date"
-                />
-              )}
-            />
-            <Controller
-              name="dueDate"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <DatePicker
-                  field={field}
-                  fieldState={fieldState}
-                  open={dueDateOpen}
-                  onOpenChange={setDueDateOpen}
-                  label="Due Date"
-                  placeholder="Pick due date"
-                />
-              )}
-            />
-          </div>
+                      <div className="grid grid-cols-2 gap-4 pb-4">
+                        <Controller
+                          name="startDate"
+                          control={form.control}
+                          render={({ field, fieldState }) => (
+                            <DatePicker field={field} fieldState={fieldState} open={startDateOpen} onOpenChange={setStartDateOpen} label="Starts" placeholder="Pick" />
+                          )}
+                        />
+                        <Controller
+                          name="dueDate"
+                          control={form.control}
+                          render={({ field, fieldState }) => (
+                            <DatePicker field={field} fieldState={fieldState} open={dueDateOpen} onOpenChange={setDueDateOpen} label="Ends" placeholder="Pick" />
+                          )}
+                        />
+                      </div>
+                   </div>
+                </div>
+              </div>
+            </div>
 
-          <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting
-                ? isEdit
-                  ? "Saving…"
-                  : "Creating…"
-                : isEdit
-                  ? "Save Changes"
-                  : "Create Task"}
-            </Button>
-          </DialogFooter>
-        </form>
+            <DialogFooter className="p-6 border-t border-zinc-800 bg-zinc-900/40">
+              <Button 
+                type="submit" 
+                disabled={isSubmitting}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold h-11 px-8 rounded-lg shadow-lg shadow-indigo-500/10 active:scale-95 transition-all"
+              >
+                {isSubmitting ? "Processing..." : isEdit ? "Update Architecture" : "Deploy Task"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useSyncUp } from "@/features/syncup/context/syncup-context";
 import { useUnifiedChat } from "../../context/chat-context";
 import { useTheme } from "next-themes";
+import { useProfileStore } from "@/features/members/hooks/use-profile-store";
 
 import { format, isToday, isYesterday, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -52,7 +53,7 @@ function SlackWelcomeChannel() {
   const activeCall = useQuery(api.syncup.getActiveCall, activeChannelId ? { channelId: activeChannelId } : "skip");
 
   return (
-    <div className="flex-1 flex flex-col justify-end p-10 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+    <div className="flex-1 flex flex-col justify-end p-10 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-1000 scrollbar-none">
       <div className="max-w-[480px] space-y-6">
         <div className="space-y-2">
           <h1 className={cn(
@@ -151,10 +152,13 @@ function SlackWelcomeChannel() {
 }
 
 function SlackDirectWelcome() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const me = useQuery(api.teamChat.getMe);
+  const { open } = useProfileStore();
   
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center animate-in fade-in slide-in-from-bottom-2 duration-700">
+    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center animate-in fade-in slide-in-from-bottom-2 duration-700 scrollbar-none">
       <div className="mb-6">
         <Avatar className="size-24 border-2 border-white/5 shadow-2xl rounded-full overflow-hidden">
           <AvatarImage src={me?.pictureUrl} className="object-cover" />
@@ -172,7 +176,15 @@ function SlackDirectWelcome() {
       </p>
       
       <div className="mt-8 flex items-center justify-center gap-2">
-        <Button variant="outline" size="sm" className="h-9 px-6 text-xs bg-white/[0.02] border-white/5 hover:bg-white/5 rounded-full font-medium transition-all">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => me && open(me.userId)}
+          className={cn(
+            "h-9 px-6 text-xs rounded-full font-medium transition-all cursor-pointer",
+            isDark ? "bg-white/[0.02] border-white/5 hover:bg-white/5" : "bg-black/[0.02] border-black/5 hover:bg-black/5"
+          )}
+        >
           Edit Profile
         </Button>
       </div>
@@ -203,7 +215,7 @@ export function UnifiedMessageList({ channelId, isSelfDM }: MessageListProps) {
 
   if (status === "LoadingFirstPage") {
     return (
-      <div className={cn("fixed inset-0 flex items-center justify-center transition-colors duration-200", isDark ? "bg-[#0A0A0A]" : "bg-white")}>
+      <div className={cn("flex-1 flex items-center justify-center transition-colors duration-200", isDark ? "bg-[#0A0A0A]" : "bg-white")}>
         <Loader2 className="size-6 animate-spin text-muted-foreground" />
       </div>
     );

@@ -3,6 +3,7 @@
 import React from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../../convex/_generated/api";
+import { Id } from "../../../../../convex/_generated/dataModel";
 import { useUnifiedChat } from "../../context/chat-context";
 import { 
   Hash, 
@@ -17,7 +18,8 @@ import {
   MoreHorizontal,
   Trash2,
   Star,
-  Video
+  Video,
+  MessageSquare
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -122,17 +124,17 @@ export function UnifiedSidebar() {
       
       {/* Precision Header */}
       <div className={cn(
-        "h-14 px-4 flex items-center justify-between border-b",
+        "h-12 px-4 flex items-center justify-between border-b transition-colors duration-200",
         isDark ? "border-white/[0.03]" : "border-black/[0.03]"
       )}>
         <div className="flex items-center gap-2">
-          {activeTeam && (
-            <DropdownMenuWrapper 
-              teams={teams} 
-              activeTeam={activeTeam} 
-              setTeamId={setTeamId} 
-            />
-          )}
+          <div className={cn(
+            "p-1.5 rounded-lg transition-colors",
+            isDark ? "bg-primary/10" : "bg-primary/5"
+          )}>
+            <MessageSquare className="size-4 text-primary" />
+          </div>
+          <span className="font-semibold text-sm tracking-tight">Chat</span>
         </div>
         <div className={cn(
           "flex items-center gap-0.5 rounded-md p-1 border hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer group",
@@ -149,7 +151,7 @@ export function UnifiedSidebar() {
         </div>
       </div>
 
-      <ScrollArea className="flex-1 px-2.5 py-4">
+      <ScrollArea className="flex-1 px-2.5 py-4 scrollbar-none">
         <div className="space-y-7">
           {/* Favorites */}
           <section>

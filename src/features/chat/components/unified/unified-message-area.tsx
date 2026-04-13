@@ -26,12 +26,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Id } from "../../../../../convex/_generated/dataModel";
 import { cn } from "@/lib/utils";
 import { useSyncUp } from "@/features/syncup/context/syncup-context";
+import { useProfileStore } from "@/features/members/hooks/use-profile-store";
 
 export function UnifiedMessageArea() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const { activeChannelId, setActiveChannelId, teamId } = useUnifiedChat();
   const { startCall } = useSyncUp();
+  const { open } = useProfileStore();
   
   const channel = useQuery(api.teamChat.getChannel, activeChannelId ? { id: activeChannelId } : "skip");
   const channels = useQuery(api.teamChat.listChannels, teamId ? { teamId } : "skip");
@@ -101,73 +103,77 @@ export function UnifiedMessageArea() {
     )}>
       {/* Header Area */}
       <header className={cn(
-        "h-14 px-4 flex items-center justify-between border-b backdrop-blur-md z-10 shrink-0 transition-colors duration-200",
-        isDark ? "border-white/5 bg-[#0A0A0A]/40" : "border-black/5 bg-white/40"
+        "h-12 px-4 flex items-center justify-between border-b backdrop-blur-md z-10 shrink-0 transition-colors duration-200",
+        isDark ? "border-white/5 bg-[#0A0A0A]/60" : "border-black/5 bg-white/60"
       )}>
-        <div className="flex items-center gap-3 overflow-hidden">
+        <div className="flex items-center gap-2 overflow-hidden">
           {isSelfDM ? (
             <div className="relative">
               <Avatar className={cn(
-                "size-9 rounded-full border transition-colors",
+                "size-8 rounded-full border transition-colors",
                 isDark ? "border-white/10" : "border-black/10"
               )}>
                 <AvatarImage src={me?.pictureUrl} />
-                <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+                <AvatarFallback className="bg-primary/10 text-primary font-semibold text-[10px]">
                   {displayName.slice(0, 1).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <div className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full border-2 border-zinc-950" />
+              <div className="absolute bottom-0 right-0 size-2.5 bg-green-500 rounded-full border-2 border-zinc-950" />
             </div>
           ) : (
-            <div className="flex items-center justify-center size-8">
-              <Hash className={cn("size-5", isDark ? "text-[#EEEEEE]/50" : "text-zinc-500")} />
+            <div className="flex items-center justify-center size-7">
+              <Hash className={cn("size-4.5", isDark ? "text-white/40" : "text-zinc-400")} />
             </div>
           )}
           
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
             <h2 className={cn(
-              "font-semibold text-base truncate transition-colors",
-              isDark ? "text-foreground" : "text-zinc-900"
+              "font-semibold text-[14px] truncate transition-colors",
+              isDark ? "text-white" : "text-zinc-900"
             )}>{displayName}</h2>
-            <div className="flex items-center gap-0.5 ml-1">
+            <div className="flex items-center gap-0.5 ml-0.5">
               <Button variant="ghost" size="icon" className={cn(
-                "size-7 transition-colors",
-                isDark ? "text-muted-foreground hover:text-foreground" : "text-zinc-500 hover:text-zinc-900"
+                "size-6 transition-colors",
+                isDark ? "text-muted-foreground hover:text-white" : "text-zinc-500 hover:text-zinc-900"
               )}>
-                <MoreHorizontal className="size-4" />
+                <MoreHorizontal className="size-3.5" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="icon" 
                 onClick={handleToggleFavorite}
                 className={cn(
-                  "size-7 transition-colors",
-                  channel.isFavorite ? "text-yellow-500 hover:text-yellow-600" : (isDark ? "text-muted-foreground hover:text-foreground" : "text-zinc-500 hover:text-zinc-900")
+                  "size-6 transition-colors",
+                  channel.isFavorite ? "text-yellow-500 hover:text-yellow-600" : (isDark ? "text-muted-foreground hover:text-white" : "text-zinc-500 hover:text-zinc-900")
                 )}
               >
-                <Star className={cn("size-4", channel.isFavorite && "fill-current")} />
+                <Star className={cn("size-3.5", channel.isFavorite && "fill-current")} />
               </Button>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
            {displayUsers.length > 0 && (
-             <div className="flex -space-x-1 items-center mr-4">
+             <div className="flex -space-x-1.5 items-center mr-3">
                 {displayUsers.slice(0, 5).map((p: any) => (
-                   <Avatar key={p._id} className={cn(
-                     "size-7 border-2 rounded-full shadow-xl ring-1 transition-colors",
-                     isDark ? "border-zinc-900 ring-white/5 bg-zinc-800" : "border-white ring-black/5 bg-zinc-100"
-                   )}>
+                   <Avatar 
+                     key={p._id} 
+                     onClick={() => open(p.userId)}
+                     className={cn(
+                       "size-6.5 border-2 rounded-full shadow-sm ring-1 transition-colors cursor-pointer hover:scale-110 active:scale-95 z-10 hover:z-20",
+                       isDark ? "border-zinc-950 ring-white/5 bg-zinc-800" : "border-white ring-black/5 bg-zinc-100"
+                     )}
+                   >
                       <AvatarImage src={p.pictureUrl} className="object-cover" />
-                      <AvatarFallback className="text-[10px] bg-primary/20 text-primary font-medium flex items-center justify-center">
+                      <AvatarFallback className="text-[9px] bg-primary/20 text-primary font-medium flex items-center justify-center">
                         {(p.name || p.userId).slice(0, 1).toUpperCase()}
                       </AvatarFallback>
                    </Avatar>
                 ))}
                 {displayUsers.length > 5 && (
                   <div className={cn(
-                    "size-7 rounded-full bg-primary/10 border-2 flex items-center justify-center text-[10px] text-primary font-semibold shadow-lg z-10 transition-colors",
+                    "size-6.5 rounded-full bg-primary/10 border-2 flex items-center justify-center text-[9px] text-primary font-semibold shadow-sm z-10 transition-colors",
                     isDark ? "border-zinc-900" : "border-white"
                   )}>
                      +{displayUsers.length - 5}
@@ -177,7 +183,7 @@ export function UnifiedMessageArea() {
            )}
 
            <div className={cn(
-             "h-6 w-[1px] mx-2 transition-colors",
+             "h-5 w-[1px] mx-1.5 transition-colors",
              isDark ? "bg-white/5" : "bg-black/5"
            )} />
 
@@ -185,36 +191,36 @@ export function UnifiedMessageArea() {
              variant="ghost" 
              size="icon" 
              className={cn(
-               "size-8 rounded-lg transition-all",
-               isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+               "size-7.5 rounded-md transition-all",
+               isDark ? "hover:bg-white/5 text-muted-foreground hover:text-white" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
              )}
              onClick={() => activeChannelId && startCall(activeChannelId)}
            >
-             <PhoneCall className="size-4" />
+             <PhoneCall className="size-3.5" />
            </Button>
            <Button variant="ghost" size="icon" className={cn(
-             "size-8 rounded-lg transition-all",
-             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+             "size-7.5 rounded-md transition-all",
+             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-white" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
            )}>
-             <Video className="size-4" />
+             <Video className="size-3.5" />
            </Button>
            <Button variant="ghost" size="icon" className={cn(
-             "size-8 rounded-lg transition-all",
-             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+             "size-7.5 rounded-md transition-all",
+             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-white" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
            )}>
-             <Search className="size-4" />
+             <Search className="size-3.5" />
            </Button>
            <Button variant="ghost" size="icon" className={cn(
-             "size-8 rounded-lg transition-all",
-             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+             "size-7.5 rounded-md transition-all",
+             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-white" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
            )}>
-             <Info className="size-4" />
+             <Info className="size-3.5" />
            </Button>
            <Button variant="ghost" size="icon" className={cn(
-             "size-8 rounded-lg transition-all",
-             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-foreground" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
+             "size-7.5 rounded-md transition-all",
+             isDark ? "hover:bg-white/5 text-muted-foreground hover:text-white" : "hover:bg-black/5 text-zinc-500 hover:text-zinc-900"
            )}>
-             <MoreVertical className="size-4" />
+             <MoreVertical className="size-3.5" />
            </Button>
         </div>
       </header>

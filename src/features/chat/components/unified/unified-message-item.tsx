@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useUnifiedChat } from "../../context/chat-context";
 import { format } from "date-fns";
 import { useTheme } from "next-themes";
+import { useProfileStore } from "@/features/members/hooks/use-profile-store";
 
 interface MessageItemProps {
   message: Doc<"channelMessages"> & {
@@ -31,6 +32,7 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const { setSelectedThreadId } = useUnifiedChat();
+  const { open } = useProfileStore();
   const toggleReaction = useMutation(api.teamChat.toggleReaction);
   const reactions = useQuery(api.teamChat.getReactions, { messageId: message._id });
 
@@ -142,12 +144,15 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
       !isCompact && "mt-2 pt-2"
     )}>
       {!isCompact && (
-        <Avatar className={cn(
-          "size-9 border rounded-lg shrink-0 shadow-md transition-colors",
-          isDark ? "border-white/10" : "border-black/10"
-        )}>
+        <Avatar 
+          className={cn(
+            "size-9 border rounded-xl shrink-0 shadow-sm transition-colors cursor-pointer hover:opacity-80 active:scale-95",
+            isDark ? "border-white/10" : "border-black/10"
+          )}
+          onClick={() => open(message.userId)}
+        >
           <AvatarImage src={message.profile?.pictureUrl || message.user?.image} className="object-cover" />
-          <AvatarFallback className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-400 text-xs font-medium font-mono">
+          <AvatarFallback className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-400 text-[11px] font-semibold font-mono flex items-center justify-center">
             {(message.profile?.name || message.user?.name || "U").slice(0, 1).toUpperCase()}
           </AvatarFallback>
         </Avatar>
@@ -161,16 +166,19 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
 
       <div className="flex-1 min-w-0 space-y-1">
         {!isCompact && (
-          <div className="flex items-center gap-2">
-            <span className={cn(
-              "font-medium text-[13px] hover:underline cursor-pointer leading-none tracking-tight transition-colors",
-              isDark ? "text-foreground" : "text-zinc-900"
-            )}>
+          <div className="flex items-center gap-2 mb-0.5">
+            <span 
+              onClick={() => open(message.userId)}
+              className={cn(
+                "font-bold text-[13px] hover:underline cursor-pointer leading-none tracking-tight transition-colors",
+                isDark ? "text-white" : "text-zinc-900"
+              )}
+            >
               {message.profile?.name || message.user?.name || "Member"}
             </span>
-            <span className="text-[10px] text-muted-foreground font-mono mt-0.5">{format(message.createdAt, "HH:mm")}</span>
+            <span className="text-[10px] text-muted-foreground font-medium opacity-60 mt-0.5">{format(message.createdAt, "HH:mm")}</span>
             {message.type === "ai" && (
-              <span className="bg-primary/10 text-primary text-[8px] px-1.5 py-0.5 rounded font-medium uppercase tracking-widest border border-primary/20">AI</span>
+              <span className="bg-primary/10 text-primary text-[8px] px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider border border-primary/20">AI</span>
             )}
             {message.editedAt && (
               <span className="text-[9px] text-muted-foreground italic">(editado)</span>
@@ -197,8 +205,8 @@ export function UnifiedMessageItem({ message, isCompact = false }: MessageItemPr
           </div>
         ) : (
           <div className={cn(
-            "text-sm leading-relaxed markdown-content transition-colors",
-            isDark ? "text-foreground/90" : "text-zinc-800"
+            "text-[14px] leading-relaxed markdown-content transition-colors",
+            isDark ? "text-[#EEEEEE]" : "text-zinc-800"
           )}>
             <MessageResponse>{message.body}</MessageResponse>
             {isCompact && message.editedAt && (

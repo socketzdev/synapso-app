@@ -111,6 +111,23 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
     const cursorPosition = e.target.selectionStart;
     setMessage(value);
 
+    // Typing indicator logic
+    if (teamId && channelId) {
+      if (!isTyping) {
+        setIsTyping(true);
+        updatePresence({ teamId: teamId as any, status: "typing", channelId });
+      }
+      
+      const timeout = setTimeout(() => {
+        setIsTyping(false);
+        updatePresence({ teamId: teamId as any, status: "online", channelId });
+      }, 3000);
+      
+      // Clear existing timeout if any
+      (window as any)._typingTimeout && clearTimeout((window as any)._typingTimeout);
+      (window as any)._typingTimeout = timeout;
+    }
+
     // Lógica de detecção de gatilho
     const textBeforeCursor = value.substring(0, cursorPosition);
     const lastWord = textBeforeCursor.split(/\s/).pop() || "";
@@ -263,8 +280,8 @@ export function UnifiedChatInput({ channelId, parentId, placeholder }: ChatInput
   return (
     <div className="p-4 pt-0">
       <div className={cn(
-        "relative group/input border rounded-xl focus-within:border-primary/50 transition-all shadow-2xl overflow-hidden",
-        isDark ? "bg-zinc-900/50 border-white/10" : "bg-zinc-100 border-black/10"
+        "relative group/input border rounded-xl focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/40 transition-all shadow-2xl overflow-hidden",
+        isDark ? "bg-zinc-900/50 border-white/10" : "bg-zinc-50 border-zinc-200"
       )}>
         
         {/* Suggestion Popover */}

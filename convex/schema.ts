@@ -11,13 +11,17 @@ export default defineSchema({
   }).index("by_workos_organization_id", ["workosOrganizationId"]),
 
   users: defineTable({
-    userId: v.string(), // Clerk/WorkOS ID
-    name: v.string(),
-    email: v.string(),
-    pictureUrl: v.optional(v.string()),
-    updatedAt: v.number(),
+   userId: v.string(), // Clerk/WorkOS ID
+   name: v.string(),
+   email: v.string(),
+   pictureUrl: v.optional(v.string()),
+   description: v.optional(v.string()),
+   managerId: v.optional(v.string()),
+   department: v.optional(v.string()),
+   priorityTaskIds: v.optional(v.array(v.id("tasks"))),
+   timezone: v.optional(v.string()),
+   updatedAt: v.number(),
   }).index("by_userId", ["userId"]),
-
   spaces: defineTable({
     name: v.string(),
     description: v.optional(v.string()),
@@ -43,6 +47,7 @@ export default defineSchema({
     createdAt: v.number(),
     updatedAt: v.number(),
   })
+    .index("by_organization", ["organizationId"])
     .index("by_space", ["spaceId"])
     .index("by_space_and_sort", ["spaceId", "sortOrder"])
     .searchIndex("search_by_name", {
@@ -278,4 +283,66 @@ export default defineSchema({
     endedAt: v.optional(v.number()),
   })
     .index("by_channel_active", ["channelId", "isActive"]),
+
+  slackIntegrations: defineTable({
+    teamId: v.id("teams"),
+    slackTeamId: v.string(),
+    slackTeamName: v.string(),
+    accessToken: v.string(),
+    botUserId: v.string(),
+    syncChannelId: v.optional(v.id("channels")), // Canal do Synapso vinculado ao Slack
+    slackChannelId: v.optional(v.string()), // Canal do Slack vinculado
+    createdAt: v.number(),
+  })
+    .index("by_team", ["teamId"])
+    .index("by_slack_team", ["slackTeamId"]),
+  calendarIntegrations: defineTable({
+    userId: v.string(),
+    provider: v.union(v.literal("google"), v.literal("outlook")),
+    accessToken: v.string(),
+    refreshToken: v.string(),
+    expiresAt: v.number(),
+    email: v.string(), // The integrated account email
+    isActive: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_provider", ["userId", "provider"]),
+
+  calendarSettings: defineTable({
+    userId: v.string(),
+    defaultView: v.union(v.literal("day"), v.literal("week"), v.literal("month")),
+    showWorkload: v.boolean(),
+    sidebarOpen: v.boolean(),
+    visibleListIds: v.array(v.id("lists")),
+    timezone: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_user", ["userId"]),
+
+  calendarEvents: defineTable({
+    organizationId: v.string(),
+    creatorId: v.string(),
+    type: v.union(
+      v.literal("event"),
+      v.literal("task"),
+      v.literal("focus"),
+      v.literal("ooo"),
+    ),
+    title: v.string(),
+    description: v.optional(v.string()),
+    startTime: v.number(),
+    endTime: v.number(),
+    color: v.string(),
+    location: v.optional(v.string()),
+    videoCallUrl: v.optional(v.string()),
+    participants: v.array(v.string()), // userIds
+    linkedTaskId: v.optional(v.id("tasks")),
+    visibility: v.union(v.literal("public"), v.literal("private")),
+    status: v.union(v.literal("busy"), v.literal("free"), v.literal("outofoffice")),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_organization_and_time", ["organizationId", "startTime"])
+    .index("by_creator_and_time", ["creatorId", "startTime"]),
 });

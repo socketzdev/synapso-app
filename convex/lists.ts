@@ -3,6 +3,17 @@ import { mutation, query } from "./_generated/server";
 import { paginationOptsValidator } from "convex/server";
 import { getOrganizationId } from "./auth";
 
+export const listAll = query({
+  args: {},
+  handler: async (ctx) => {
+    const org_id = await getOrganizationId(ctx);
+    return await ctx.db
+      .query("lists")
+      .withIndex("by_organization", (q) => q.eq("organizationId", org_id))
+      .collect();
+  },
+});
+
 export const getList = query({
   args: { listId: v.id("lists") },
   handler: async (ctx, { listId }) => {

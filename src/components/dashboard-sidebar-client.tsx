@@ -14,6 +14,8 @@ import {
   ChevronsRight,
   Sparkles,
   Users,
+  MessageSquare,
+  Search,
 } from "lucide-react";
 import UserButton from "@/components/user-button";
 import { Button } from "@/components/ui/button";
@@ -24,13 +26,18 @@ import { cn } from "@/lib/utils";
 import { useSidebar } from "@/hooks/use-sidebar-store";
 import { AskAISidebar } from "@/features/brain/components/ask-ai-sidebar";
 import { api } from "../../convex/_generated/api";
-import SearchModal from "@/components/SearchModal";
-import { Search } from "lucide-react";
-import { Kbd } from "@/components/ui/kbd";
+import { useShortcutsStore } from "@/hooks/use-shortcuts-store";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogTrigger,
+  DialogTitle 
+} from "@/components/ui/dialog";
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 
 const navItems = [
   { title: "Spaces", url: "/dashboard", icon: Layers },
-  { title: "Chat", url: "/dashboard/chat", icon: Calendar },
+  { title: "Chat", url: "/dashboard/chat", icon: MessageSquare },
   { title: "Agents", url: "/dashboard/agents", icon: Bot },
   { title: "Teams", url: "/dashboard/teams", icon: Users },
   { title: "Settings", url: "/dashboard/settings", icon: Settings },
@@ -49,7 +56,7 @@ export default function DashboardSidebarClient({
   const { sidebarOpen, openSidebar } = useSidebar();
   const { open } = useAskAIStore();
   const { role } = useAuth();
-  const [searchOpen, setSearchOpen] = React.useState(false);
+  const { toggleSearch } = useShortcutsStore();
 
   const isActive = (url: string) => {
     if (url === "/dashboard")
@@ -59,28 +66,17 @@ export default function DashboardSidebarClient({
     return pathname.startsWith(url);
   };
 
-  React.useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setSearchOpen((open) => !open);
-      }
-    };
-    document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
-  }, []);
-
   return (
     <div className="flex h-screen flex-col overflow-hidden px-2 pb-2">
       <header className="flex h-12 shrink-0 items-center justify-between bg-background border-b mb-2 -mx-2 px-4 shadow-sm">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1">
           <WorkspaceHeader />
         </div>
 
         {/* Exact Match Search Pill - More Compact */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-center">
           <button 
-            onClick={() => setSearchOpen(true)}
+            onClick={toggleSearch}
             className="flex items-center gap-2 px-3 py-1 bg-[#222] hover:bg-[#2A2A2A] border border-[#2A2A2A] rounded-full transition-all group w-[320px] shadow-sm ml-auto mr-auto"
           >
             <Search className="size-4 text-gray-500 group-hover:text-gray-300 transition-colors" />
@@ -110,8 +106,6 @@ export default function DashboardSidebarClient({
           <UserButton />
         </div>
       </header>
-
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       {/* Main layout */}
       <div className="flex flex-1 overflow-hidden gap-2">

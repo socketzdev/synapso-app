@@ -16,7 +16,7 @@ export const generateMessageEmbedding = internalAction({
     if (!message || !message.body) return;
 
     const { embedding } = await embed({
-      model: embeddingModel,
+      model: embeddingModel as any,
       value: message.body,
     });
 
@@ -38,7 +38,7 @@ export const generateTaskEmbedding = internalAction({
 
     const textToEmbed = `Task: ${task.title}. Description: ${task.description || ""}`;
     const { embedding } = await embed({
-      model: embeddingModel,
+      model: embeddingModel as any,
       value: textToEmbed,
     });
 
@@ -56,7 +56,7 @@ export const searchKnowledgeBase = internalAction({
   args: { query: v.string(), organizationId: v.string() },
   handler: async (ctx, { query, organizationId }) => {
     const { embedding } = await embed({
-      model: embeddingModel,
+      model: embeddingModel as any,
       value: query,
     });
 
